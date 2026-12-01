@@ -12,6 +12,10 @@ if (!faroUrl) {
       name: 'wego-bus-map',
       environment: import.meta.env.MODE,
     },
+    sessionTracking: {
+      samplingRate: 0.5,
+      persistent: true,
+    },
     instrumentations: [
       ...getWebInstrumentations(),
       new TracingInstrumentation({
