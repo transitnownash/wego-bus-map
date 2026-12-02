@@ -23,7 +23,7 @@
     "react-dom": "^19.2.8",
     "react-leaflet": "^5.0.0",
     "react-leaflet-drift-marker": "^4.0.0",
-    "react-router-dom": "^7.18.3",
+    "react-router-dom": "^7.18.7",
     "sass": "^1.103.1",
     "web-vitals": "^6.2.1"
   },
