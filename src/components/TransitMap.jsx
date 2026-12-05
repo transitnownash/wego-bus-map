@@ -81,6 +81,7 @@ function TransitMap({
   mapControls = {},
   center = [36.166512, -86.781581],
   zoom = 12,
+  bounds,
   shapeWeight = 8,
 }) {
   const [shapes, setShapes] = useState(routeShapes);
@@ -152,7 +153,7 @@ function TransitMap({
   };
 
   return (
-    <MapContainer ref={map} className="map-container" center={center} zoom={zoom} scrollWheelZoom={true} maxBounds={regionMaxBounds} doubleClickZoom={false}>
+    <MapContainer ref={map} className="map-container" center={bounds ? undefined : center} zoom={bounds ? undefined : zoom} bounds={bounds} boundsOptions={{ padding: [25, 25] }} scrollWheelZoom={true} maxBounds={regionMaxBounds} doubleClickZoom={false}>
       <TileLayer
         attribution='&copy; <a href="http://www.openstreetmap.org/copyright" target="blank">OpenStreetMap</a> &copy; <a href="http://cartodb.com/attributions" target="blank">CartoDB</a>; <a href="http://www.wegotransit.com" target="blank">WeGo</a>'
         url={`https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`}
@@ -276,6 +277,7 @@ TransitMap.propTypes = {
   mapControls: PropTypes.object,
   center: PropTypes.any,
   zoom: PropTypes.number,
+  bounds: PropTypes.any,
   shapeWeight: PropTypes.number,
 };
 

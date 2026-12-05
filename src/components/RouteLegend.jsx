@@ -1,46 +1,40 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const routeFrequency = [
-  {
-    name: 'Frequent',
-    color: 'rgb(243, 39, 53)',
-    textColor: 'rgb(255, 255, 255)',
-  },
-  {
-    name: 'Local',
-    color: 'rgb(117, 60, 190)',
-    textColor: 'rgb(255, 255, 255)',
-  },
-  {
-    name: 'Connector',
-    color: 'rgb(93, 95, 98)',
-    textColor: 'rgb(255, 255, 255)',
-  },
-  {
-    name: 'Express',
-    color: 'rgb(0, 170, 231)',
-    textColor: 'rgb(255, 255, 255)',
-  },
-  {
-    name: 'Train Shuttles',
-    color: 'rgb(0, 30, 97)',
-    textColor: 'rgb(255, 255, 255)',
-  },
+export const routeFrequency = [
+  { name: 'Frequent', color: 'F32735' },
+  { name: 'Local', color: '753CBE' },
+  { name: 'Connector', color: '5D5F62' },
+  { name: 'Express', color: '00AAE7' },
+  { name: 'Train Shuttles', color: '001E61' },
 ];
 
-function RouteLegend() {
+function RouteLegend({ selectedColors = [], onToggle = () => {} }) {
   return (
     <div className="d-flex mb-3 justify-content-center flex-wrap">
-      {routeFrequency.map((frequency) => (
-          <div key={frequency.name} className="mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold" style={{ backgroundColor: frequency.color, color: frequency.textColor }}>{frequency.name}</div>
-      ))}
+      {routeFrequency.map((frequency) => {
+        const isSelected = selectedColors.includes(frequency.color);
+        const isDimmed = selectedColors.length > 0 && !isSelected;
+        return (
+          <button
+            type="button"
+            key={frequency.name}
+            className="btn mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold border-0"
+            aria-pressed={isSelected}
+            onClick={() => onToggle(frequency.color)}
+            style={{ backgroundColor: `#${frequency.color}`, color: '#FFFFFF', opacity: isDimmed ? 0.35 : 1 }}
+          >
+            {frequency.name}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 RouteLegend.propTypes = {
-  selectedRouteTypes: PropTypes.array,
+  selectedColors: PropTypes.array,
+  onToggle: PropTypes.func,
 };
 
 export default RouteLegend;

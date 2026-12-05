@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TitleBar from '../components/TitleBar';
 import LoadingScreen from '../components/LoadingScreen';
-import { getJSON } from '../util';
+import L from 'leaflet';
+import { getJSON, formatShapePoints } from '../util';
 import Footer from '../components/Footer';
 import DataFetchError from '../components/DataFetchError';
 import TransitRouteHeader from '../components/TransitRouteHeader';
@@ -21,6 +22,7 @@ function TransitRoutes() {
   const [isRouteShapesLoaded, setRouteShapesLoaded] = useState(false);
   const [isAlertLoaded, setAlertLoaded] = useState(false);
   const [dataFetchError, setDataFetchError] = useState(false);
+  const [selectedColors, setSelectedColors] = useState([]);
   const map = useRef(null);
   const navigate = useNavigate();
 
@@ -61,16 +63,25 @@ function TransitRoutes() {
     return (<DataFetchError error={dataFetchError} />);
   }
 
-  const sortedRoutes = [...routes].sort((a, b) => parseInt(a.route_short_name, 10) - parseInt(b.route_short_name, 10));
+  const toggleColor = (color) => setSelectedColors((prev) => (
+    prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
+  ));
+  const isShown = (item) => selectedColors.length === 0 || selectedColors.includes(item.route_color?.toUpperCase());
+
+  const visibleShapes = routeShapes.filter(isShown);
+  const sortedRoutes = routes.filter(isShown).sort((a, b) => parseInt(a.route_short_name, 10) - parseInt(b.route_short_name, 10));
 
   return (
     <div>
       <TitleBar></TitleBar>
       <div className="container transit-routes">
-        {routeShapes.length > 0 && (
-          <TransitMap routes={routes} routeShapes={routeShapes} map={map} zoom={11} shapeWeight={4}></TransitMap>
-        )}
-        <RouteLegend />
+        <div className="position-relative">
+          <TransitMap key={selectedColors.join()} routes={routes} routeShapes={visibleShapes} map={map} zoom={11} bounds={visibleShapes.length > 0 ? L.latLngBounds(formatShapePoints(visibleShapes.flatMap((s) => s.points))) : undefined} shapeWeight={4}></TransitMap>
+          {visibleShapes.length === 0 && (
+            <div className="map-message alert alert-light shadow-sm">No routes in this category are running today.</div>
+          )}
+        </div>
+        <RouteLegend selectedColors={selectedColors} onToggle={toggleColor} />
         {sortedRoutes.map((item, _index) => {
           const routeAlerts = alerts.filter((a) => Array.isArray(a.alert?.informed_entity)
             && a.alert.informed_entity.some((ent) => ent.route_id === item.route_short_name));

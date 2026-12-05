@@ -5,36 +5,46 @@ exports[`renders RouteLegend 1`] = `
   <div
     class="d-flex mb-3 justify-content-center flex-wrap"
   >
-    <div
-      class="mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold"
-      style="background-color: rgb(243, 39, 53); color: rgb(255, 255, 255);"
+    <button
+      aria-pressed="false"
+      class="btn mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold border-0"
+      style="background-color: rgb(243, 39, 53); color: rgb(255, 255, 255); opacity: 1;"
+      type="button"
     >
       Frequent
-    </div>
-    <div
-      class="mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold"
-      style="background-color: rgb(117, 60, 190); color: rgb(255, 255, 255);"
+    </button>
+    <button
+      aria-pressed="false"
+      class="btn mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold border-0"
+      style="background-color: rgb(117, 60, 190); color: rgb(255, 255, 255); opacity: 1;"
+      type="button"
     >
       Local
-    </div>
-    <div
-      class="mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold"
-      style="background-color: rgb(93, 95, 98); color: rgb(255, 255, 255);"
+    </button>
+    <button
+      aria-pressed="false"
+      class="btn mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold border-0"
+      style="background-color: rgb(93, 95, 98); color: rgb(255, 255, 255); opacity: 1;"
+      type="button"
     >
       Connector
-    </div>
-    <div
-      class="mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold"
-      style="background-color: rgb(0, 170, 231); color: rgb(255, 255, 255);"
+    </button>
+    <button
+      aria-pressed="false"
+      class="btn mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold border-0"
+      style="background-color: rgb(0, 170, 231); color: rgb(255, 255, 255); opacity: 1;"
+      type="button"
     >
       Express
-    </div>
-    <div
-      class="mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold"
-      style="background-color: rgb(0, 30, 97); color: rgb(255, 255, 255);"
+    </button>
+    <button
+      aria-pressed="false"
+      class="btn mb-1 ms-1 me-1 p-2 px-3 rounded fw-bold border-0"
+      style="background-color: rgb(0, 30, 97); color: rgb(255, 255, 255); opacity: 1;"
+      type="button"
     >
       Train Shuttles
-    </div>
+    </button>
   </div>
 </div>
 `;
