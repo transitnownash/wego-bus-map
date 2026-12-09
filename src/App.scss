@@ -29,6 +29,13 @@
   }
 }
 
+.bcycle-region-table {
+  table-layout: fixed;
+  th:nth-child(2), th:nth-child(3) { width: 4rem; }
+  th:nth-child(4) { width: 9rem; }
+  th:nth-child(5) { width: 11rem; }
+}
+
 // Shared between BCycle controller and BCycleMarker component
 .bcycle-station-name {
   text-align: center;
