@@ -1,8 +1,21 @@
+import fs from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // Package ships a sourcemap pointing at src/ files it doesn't publish
+      name: 'strip-drift-marker-sourcemap',
+      apply: 'serve',
+      load(id) {
+        if (id.includes('react-leaflet-drift-marker') && id.endsWith('.js')) {
+          return fs.readFileSync(id, 'utf8').replace(/\/\/# sourceMappingURL=\S+/, '');
+        }
+      },
+    },
+  ],
   base: '/',
   build: {
     outDir: 'build',

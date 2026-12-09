@@ -8,19 +8,23 @@ import { REALTIME_DATA_STATUS_CHANGE_EVENT } from './util';
 
 import App from './App';
 
-test('renders App', () => {
+test('renders App', async () => {
   // Fix for Matomo issue in tests
   let emptyScriptTag = document.createElement('script');
   document.getElementsByTagName('body')[0].appendChild(emptyScriptTag);
 
-  render(<App />);
+  await act(async () => {
+    render(<App />);
+  });
 });
 
 test('shows and hides realtime outage banner based on status events', async () => {
   let emptyScriptTag = document.createElement('script');
   document.getElementsByTagName('body')[0].appendChild(emptyScriptTag);
 
-  render(<App />);
+  await act(async () => {
+    render(<App />);
+  });
 
   act(() => {
     window.dispatchEvent(new CustomEvent(REALTIME_DATA_STATUS_CHANGE_EVENT, {

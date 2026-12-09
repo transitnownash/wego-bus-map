@@ -122,6 +122,7 @@ function Stops() {
       .then((data) => setTripUpdates(data))
       .then(() => setTripUpdatesLoaded(true))
       .catch((error) => setDataFetchError(error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- date changes refetch trips in handleDateFieldChange
   }, [params.stop_code]);
 
   usePolling(() => getJSON(`${GTFS_BASE_URL}/realtime/vehicle_positions.json`)

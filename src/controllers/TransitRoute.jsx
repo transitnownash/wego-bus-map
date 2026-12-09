@@ -98,6 +98,7 @@ function TransitRoute() {
       .then((data) => setVehicleMarkers(data))
       .then(() => setVehiclePositionLoaded(true))
       .catch((error) => setDataFetchError(error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- date changes refetch trips in handleDateFieldChange
   }, [params.route_id]);
 
   usePolling(() => getJSON(`${GTFS_BASE_URL}/realtime/vehicle_positions.json`)
