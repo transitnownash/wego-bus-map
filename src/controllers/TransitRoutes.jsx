@@ -76,7 +76,7 @@ function TransitRoutes() {
       <TitleBar></TitleBar>
       <div className="container transit-routes">
         <div className="position-relative">
-          <TransitMap key={selectedColors.join()} routes={routes} routeShapes={visibleShapes} map={map} zoom={11} bounds={visibleShapes.length > 0 ? L.latLngBounds(formatShapePoints(visibleShapes.flatMap((s) => s.points))) : undefined} shapeWeight={4}></TransitMap>
+          <TransitMap key={selectedColors.join()} routes={routes} routeShapes={visibleShapes} map={map} minZoom={8} bounds={visibleShapes.length > 0 ? L.latLngBounds(formatShapePoints(visibleShapes.flatMap((s) => s.points))) : undefined} shapeWeight={4}></TransitMap>
           {visibleShapes.length === 0 && (
             <div className="map-message alert alert-light shadow-sm">No routes in this category are running today.</div>
           )}

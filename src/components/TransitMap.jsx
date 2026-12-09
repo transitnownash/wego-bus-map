@@ -3,7 +3,7 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import {
-  MapContainer, TileLayer, LayersControl, LayerGroup, Polyline, FeatureGroup, GeoJSON, Tooltip,
+  MapContainer, TileLayer, LayersControl, LayerGroup, Polyline, FeatureGroup, GeoJSON, Tooltip, Pane,
   // CircleMarker, Tooltip, Popup,
 } from 'react-leaflet';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
@@ -81,6 +81,7 @@ function TransitMap({
   mapControls = {},
   center = [36.166512, -86.781581],
   zoom = 12,
+  minZoom = 10,
   bounds,
   shapeWeight = 8,
 }) {
@@ -157,10 +158,11 @@ function TransitMap({
       <TileLayer
         attribution='&copy; <a href="http://www.openstreetmap.org/copyright" target="blank">OpenStreetMap</a> &copy; <a href="http://cartodb.com/attributions" target="blank">CartoDB</a>; <a href="http://www.wegotransit.com" target="blank">WeGo</a>'
         url={`https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`}
-        minZoom={10}
+        minZoom={minZoom}
         maxZoom={19}
         className='map-tiles'
       />
+      <Pane name="city-border" style={{ zIndex: 350 }} />
       <LayersControl position="topright">
         {vehicleMarkers.length > 0 && (
           <>
@@ -237,7 +239,7 @@ function TransitMap({
 
         <LayersControl.Overlay checked={true} name="City Border">
           {countyBorders ? (
-            <GeoJSON data={countyBorders} style={countyBorderStyle} interactive={false}></GeoJSON>
+            <GeoJSON data={countyBorders} style={countyBorderStyle} interactive={false} pane="city-border"></GeoJSON>
           ) : (
             <LayerGroup></LayerGroup>
           )}
@@ -277,6 +279,7 @@ TransitMap.propTypes = {
   mapControls: PropTypes.object,
   center: PropTypes.any,
   zoom: PropTypes.number,
+  minZoom: PropTypes.number,
   bounds: PropTypes.any,
   shapeWeight: PropTypes.number,
 };
