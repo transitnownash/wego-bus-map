@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import {
-  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT,
+  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot,
 } from './util';
 import agenciesFixture from './fixtures/agencies.json';
 
@@ -311,4 +311,12 @@ test('getStopScheduleStatus with no-data', () => {
 test('getStopScheduleStatus with no status returns null', () => {
   const stopTimeUpdate = { schedule_relationship: 'Scheduled' };
   expect(getStopScheduleStatus(stopTimeUpdate)).toEqual(null);
+});
+
+test('isLikelyBot', () => {
+  expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)' })).toBe(true);
+  expect(isLikelyBot({ userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0' })).toBe(true);
+  expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' })).toBe(true);
+  expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', webdriver: true })).toBe(true);
+  expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1' })).toBe(false);
 });

@@ -308,3 +308,9 @@ export function getStopScheduleStatus(stopTimeUpdate) {
   }
   return null;
 }
+
+const BOT_USER_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit/i;
+
+export function isLikelyBot(nav = window.navigator) {
+  return Boolean(nav.webdriver) || BOT_USER_AGENT.test(nav.userAgent || '');
+}

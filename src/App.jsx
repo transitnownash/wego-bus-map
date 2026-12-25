@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingScreen from './components/LoadingScreen';
 import RealtimeDataStatusBanner from './components/RealtimeDataStatusBanner';
+import { isLikelyBot } from './util';
 import './resources/bootstrap-with-mixins.scss';
 import './App.scss';
 
@@ -18,6 +19,9 @@ const BCycle = lazy(() => import('./controllers/BCycle'));
 
 function App() {
   React.useEffect(() => {
+    if (isLikelyBot()) {
+      return;
+    }
     // BEGIN Matomo Analytics
     var _mtm = window._mtm = window._mtm || [];
     _mtm.push({ 'mtm.startTime': (new Date().getTime()), 'event': 'mtm.Start' });

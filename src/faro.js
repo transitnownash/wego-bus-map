@@ -1,11 +1,12 @@
 import { getWebInstrumentations, initializeFaro } from '@grafana/faro-web-sdk';
 import { TracingInstrumentation } from '@grafana/faro-web-tracing';
+import { isLikelyBot } from './util';
 
 const faroUrl = import.meta.env.VITE_FARO_URL;
 const gtfsBaseUrl = import.meta.env.VITE_GTFS_BASE_URL;
 if (!faroUrl) {
   console.warn('Faro URL not set; Grafana Frontend Observability is disabled.');
-} else {
+} else if (!isLikelyBot()) {
   initializeFaro({
     url: faroUrl,
     app: {
