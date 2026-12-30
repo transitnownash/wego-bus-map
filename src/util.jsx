@@ -252,6 +252,50 @@ export function isTimeRangeIncludesNow(start_time, end_time) {
   return (t1 < now && now < t2);
 }
 
+export function isVehiclePositionStale(vehiclePositionData) {
+  return (Date.now() / 1000) - vehiclePositionData.vehicle.timestamp > 120;
+}
+
+const EARTH_RADIUS_METERS = 6371000;
+
+function distanceInMeters(lat1, lon1, lat2, lon2) {
+  const toRadians = Math.PI / 180;
+  const x = (lon2 - lon1) * toRadians * Math.cos(((lat1 + lat2) / 2) * toRadians);
+  const y = (lat2 - lat1) * toRadians;
+  return Math.sqrt((x * x) + (y * y)) * EARTH_RADIUS_METERS;
+}
+
+// Distance along a shape at the vehicle's position, or null if it's off the shape (e.g. detour).
+// Each pass of the shape near the vehicle yields its nearest point; the pass closest to the
+// expected distance wins, so switchbacks and loops resolve correctly.
+export function getShapeDistanceTraveled(points, latitude, longitude, expectedDistance, toleranceMeters = 100) {
+  if (!Array.isArray(points) || typeof latitude !== 'number' || typeof longitude !== 'number') {
+    return null;
+  }
+  const passes = [];
+  let current = null;
+  points.forEach((point) => {
+    const meters = distanceInMeters(latitude, longitude, parseFloat(point.lat), parseFloat(point.lon));
+    if (meters > toleranceMeters) {
+      current = null;
+      return;
+    }
+    if (!current) {
+      current = { meters, distance: parseFloat(point.dist_traveled) };
+      passes.push(current);
+    } else if (meters < current.meters) {
+      current.meters = meters;
+      current.distance = parseFloat(point.dist_traveled);
+    }
+  });
+  if (passes.length === 0) {
+    return null;
+  }
+  return passes.reduce((best, pass) => (
+    Math.abs(pass.distance - expectedDistance) < Math.abs(best.distance - expectedDistance) ? pass : best
+  )).distance;
+}
+
 // Convert kilometers to miles
 export function formatDistanceTraveled(kilometers) {
   if (!kilometers) {

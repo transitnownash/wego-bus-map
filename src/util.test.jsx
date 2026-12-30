@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import {
-  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot,
+  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot,
 } from './util';
 import agenciesFixture from './fixtures/agencies.json';
 
@@ -288,6 +288,27 @@ test('projectStopTimeUpdates leaves complete or empty updates alone', () => {
   const updates = [{ stop_sequence: 1, departure: { time: 1000 } }];
   expect(projectStopTimeUpdates(stopTimes, updates)).toBe(updates);
   expect(projectStopTimeUpdates(stopTimes, [])).toEqual([]);
+});
+
+test('getShapeDistanceTraveled finds the nearest point on the shape', () => {
+  const points = [
+    { lat: '36.0000', lon: '-86.0000', dist_traveled: '0.0' },
+    { lat: '36.0005', lon: '-86.0000', dist_traveled: '0.05' },
+    { lat: '36.0010', lon: '-86.0000', dist_traveled: '0.1' },
+  ];
+  expect(getShapeDistanceTraveled(points, 36.00051, -86.0, 0.1)).toEqual(0.05);
+  expect(getShapeDistanceTraveled(points, 36.1, -86.0, 0.1)).toBeNull();
+  expect(getShapeDistanceTraveled(undefined, 36.0, -86.0, 0)).toBeNull();
+});
+
+test('getShapeDistanceTraveled picks the pass nearest the expected distance on switchbacks', () => {
+  const points = [
+    { lat: '36.0000', lon: '-86.0000', dist_traveled: '0.0' },
+    { lat: '36.0100', lon: '-86.0000', dist_traveled: '1.1' },
+    { lat: '36.0000', lon: '-86.0001', dist_traveled: '2.2' },
+  ];
+  expect(getShapeDistanceTraveled(points, 36.0, -86.00005, 0.3)).toEqual(0.0);
+  expect(getShapeDistanceTraveled(points, 36.0, -86.00005, 2.0)).toEqual(2.2);
 });
 
 test('test formatDistanceTraveled', () => {

@@ -13,14 +13,10 @@ import trainOfflineMarkerImage from '../resources/train-offline.svg';
 import trainMarkerImageShadow from '../resources/train-shadow.svg';
 import './VehicleMarker.scss';
 import VehicleMarkerTooltip from './VehicleMarkerTooltip';
-import { getJSON } from '../util';
+import { getJSON, isVehiclePositionStale } from '../util';
 import cachedIcon from '../lib/iconCache';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
-
-export function isVehiclePositionStale(vehiclePositionData) {
-  return (Date.now() / 1000) - vehiclePositionData.vehicle.timestamp > 120;
-}
 
 function VehicleMarker({
   vehiclePositionData, route, agency, tripUpdate = {}, shapeSetter, stopSetter, alerts = [], isStale,
