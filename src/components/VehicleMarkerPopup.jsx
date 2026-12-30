@@ -93,7 +93,7 @@ function VehicleMarkerPopup({
               </tbody>
             </table>
             {trip.stop_times && tripUpdate && (
-              <TripProgressBar trip={trip} tripUpdates={[tripUpdate]} />
+              <TripProgressBar trip={trip} tripUpdates={[tripUpdate]} vehiclePosition={vehiclePositionData} />
             )}
           </Tab>
           <Tab eventKey="trip" title="Stop Times" disabled={!isTripTabActive} className='overflow-auto mb-2' style={{ maxHeight: '200px' }}>

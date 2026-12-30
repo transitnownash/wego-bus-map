@@ -277,7 +277,7 @@ function Trip() {
         </table>
 
         {trip.scheduled_today !== false && (
-          <TripProgressBar trip={trip} tripUpdates={filteredTripUpdates}></TripProgressBar>
+          <TripProgressBar trip={trip} tripUpdates={filteredTripUpdates} vehiclePosition={filteredVehicleMarkers[0]}></TripProgressBar>
         )}
 
         <TransitMap vehicleMarkers={filteredVehicleMarkers} routes={[route]} agencies={agencies} routeShapes={[trip.shape]} routeStops={trip.stop_times} alerts={allAlerts} tripUpdates={tripUpdates} map={map} center={[center.lat, center.lng]} zoom={13}></TransitMap>
