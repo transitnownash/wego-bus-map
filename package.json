@@ -7,7 +7,7 @@
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@grafana/faro-web-sdk": "^2.13.0",
+    "@grafana/faro-web-sdk": "^2.18.0",
     "@grafana/faro-web-tracing": "^2.13.0",
     "@opentelemetry/api": "^1.9.1",
     "@testing-library/jest-dom": "^7.0.1",
