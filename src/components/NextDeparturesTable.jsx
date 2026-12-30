@@ -4,23 +4,12 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock, faBus, faTrain } from '@fortawesome/free-solid-svg-icons';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { getJSON } from '../util';
+import { getJSON, parseGtfsTime } from '../util';
 import TransitRouteHeader from './TransitRouteHeader';
 import Headsign from './Headsign';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_NEXT_DEPARTURES_TTL = 30 * 1000;
-
-// Convert a GTFS HH:MM:SS time (may exceed 24h for after-midnight trips) into a Date for today
-function parseGtfsTime(time) {
-  if (!time) {
-    return null;
-  }
-  const [hour, minute, second] = time.split(':').map(Number);
-  const date = new Date();
-  date.setHours(hour, minute, second, 0);
-  return date;
-}
 
 // Find the StopTimeUpdate for this trip at this stop within the realtime trip_updates feed
 function findStopTimeUpdate(tripUpdates, tripGid, stopGid) {

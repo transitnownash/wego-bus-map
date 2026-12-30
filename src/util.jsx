@@ -180,15 +180,43 @@ export function formatShapePoints(points) {
   return (points.map((p, _i) => [p.lat, p.lon]));
 }
 
+// Before this hour, a GTFS time may belong to the previous service day (trips that run past midnight)
+const SERVICE_DAY_ROLLOVER_HOUR = 4;
+
+function gtfsTimeToSeconds(time) {
+  const [hour, minute, second] = time.split(':').map(Number);
+  return (hour * 3600) + (minute * 60) + (second || 0);
+}
+
+function parseServiceDayTime(time, dayOffset, now) {
+  const [hour, minute, second] = time.split(':').map(Number);
+  const date = new Date(now);
+  date.setDate(date.getDate() + dayOffset);
+  date.setHours(hour, minute, second || 0, 0);
+  return date;
+}
+
+function getServiceDayOffset(time, now) {
+  if (now.getHours() >= SERVICE_DAY_ROLLOVER_HOUR) {
+    return 0;
+  }
+  const today = parseServiceDayTime(time, 0, now);
+  const yesterday = parseServiceDayTime(time, -1, now);
+  return Math.abs(yesterday - now) < Math.abs(today - now) ? -1 : 0;
+}
+
+// Convert a GTFS HH:MM:SS time (may exceed 24h) into a Date on the service day nearest now
+export function parseGtfsTime(time, now = new Date(Date.now())) {
+  if (!time) {
+    return null;
+  }
+  return parseServiceDayTime(time, getServiceDayOffset(time, now), now);
+}
+
 // Check if HH:MM:SS is after now
 export function isTimeLaterThanNow(time) {
   const now = new Date(Date.now());
-  const t1 = new Date(Date.now());
-  const [hour, minute, second] = time.split(':');
-  t1.setHours(hour);
-  t1.setMinutes(minute);
-  t1.setSeconds(second);
-  return t1 > now;
+  return parseGtfsTime(time, now) > now;
 }
 
 export function isStopTimeUpdateLaterThanNow(stopTime, stopUpdate) {
@@ -218,16 +246,9 @@ export function isStopTimeUpdateLaterThanNow(stopTime, stopUpdate) {
 // Check if a start and end time in HH:MM contains now
 export function isTimeRangeIncludesNow(start_time, end_time) {
   const now = new Date(Date.now());
-  const t1 = new Date(Date.now());
-  const t2 = new Date(Date.now());
-  const [start_hour, start_minute, start_second] = start_time.split(':');
-  t1.setHours(start_hour);
-  t1.setMinutes(start_minute);
-  t1.setSeconds(start_second);
-  const [end_hour, end_minute, end_second] = end_time.split(':');
-  t2.setHours(end_hour);
-  t2.setMinutes(end_minute);
-  t2.setSeconds(end_second);
+  const dayOffset = getServiceDayOffset(start_time, now);
+  const t1 = parseServiceDayTime(start_time, dayOffset, now);
+  const t2 = parseServiceDayTime(end_time, dayOffset, now);
   return (t1 < now && now < t2);
 }
 
@@ -248,6 +269,47 @@ export function formatStopTimeUpdate(stopTimeUpdate) {
     return new Date(stopTimeUpdate.arrival.time * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
   return '--';
+}
+
+function getStopTimeUpdateTime(stopTimeUpdate) {
+  if (typeof stopTimeUpdate.departure?.time === 'number') {
+    return stopTimeUpdate.departure.time;
+  }
+  if (typeof stopTimeUpdate.arrival?.time === 'number') {
+    return stopTimeUpdate.arrival.time;
+  }
+  return null;
+}
+
+// Carry the last reported delay forward to stops the trip update does not reach
+export function projectStopTimeUpdates(stopTimes, stopTimeUpdates) {
+  if (!Array.isArray(stopTimes) || !Array.isArray(stopTimeUpdates) || stopTimeUpdates.length === 0) {
+    return stopTimeUpdates;
+  }
+  const lastSequence = Math.max(...stopTimeUpdates.map((u) => Number(u.stop_sequence)));
+  const reference = stopTimeUpdates
+    .filter((u) => getStopTimeUpdateTime(u) !== null)
+    .reduce((latest, u) => (!latest || Number(u.stop_sequence) > Number(latest.stop_sequence) ? u : latest), null);
+  if (!reference) {
+    return stopTimeUpdates;
+  }
+  const referenceStopTime = stopTimes.find((st) => Number(st.stop_sequence) === Number(reference.stop_sequence));
+  const referenceScheduled = referenceStopTime?.departure_time || referenceStopTime?.arrival_time;
+  if (!referenceScheduled) {
+    return stopTimeUpdates;
+  }
+  const referenceTime = getStopTimeUpdateTime(reference);
+  const projected = stopTimes
+    .filter((st) => Number(st.stop_sequence) > lastSequence && (st.departure_time || st.arrival_time))
+    .map((st) => ({
+      stop_sequence: st.stop_sequence,
+      stop_id: st.stop_gid,
+      departure: {
+        time: referenceTime + gtfsTimeToSeconds(st.departure_time || st.arrival_time) - gtfsTimeToSeconds(referenceScheduled),
+      },
+      projected: true,
+    }));
+  return projected.length > 0 ? [...stopTimeUpdates, ...projected] : stopTimeUpdates;
 }
 
 export function getTripScheduleStatus(tripUpdate, stopTimesLength) {

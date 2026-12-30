@@ -34,6 +34,13 @@ function StopTimeTableRow({ stopTime, stopTimeUpdate = {} }) {
             </span>
           </OverlayTrigger>
         )}
+        {stopTimeUpdate.projected && (
+          <OverlayTrigger placement='top' overlay={<Tooltip>No real-time update for this stop; time projected from the last reported delay</Tooltip>}>
+            <span className="badge bg-info text-dark ms-2">
+              <FontAwesomeIcon icon={faExclamationTriangle} fixedWidth={true} /> Projected
+            </span>
+          </OverlayTrigger>
+        )}
         {stopStatus === 'no-data' && (
           <OverlayTrigger placement='top' overlay={<Tooltip>No real-time data for this stop</Tooltip>}>
             <span className="badge bg-secondary text-white ms-2">

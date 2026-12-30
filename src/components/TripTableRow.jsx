@@ -8,6 +8,7 @@ import {
   isStopTimeUpdateLaterThanNow,
   isTimeLaterThanNow,
   getTripScheduleStatus,
+  projectStopTimeUpdates,
 } from '../util';
 import TimePoint from './TimePoint';
 import Headsign from './Headsign';
@@ -48,7 +49,7 @@ function TripTableRow({
 
   if (typeof tripUpdate.trip_update !== 'undefined' && Array.isArray(tripUpdate.trip_update.stop_time_update)) {
     const foundStart = tripUpdate.trip_update.stop_time_update.find((i) => i.stop_sequence === 1) || {};
-    const foundEnd = tripUpdate.trip_update.stop_time_update.find((i) => i.stop_sequence === lastStopTime.stop_sequence) || {};
+    const foundEnd = projectStopTimeUpdates(trip.stop_times, tripUpdate.trip_update.stop_time_update).find((i) => i.stop_sequence === lastStopTime.stop_sequence) || {};
 
     // Strip out schedule_relationship from stop updates since we only show trip-level status in trip table
     updateStart = { ...foundStart };

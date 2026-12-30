@@ -14,7 +14,7 @@ import VehicleMarker, { isVehiclePositionStale } from './VehicleMarker';
 import 'leaflet/dist/leaflet.css';
 import './TransitMap.scss';
 import StopMarker from './StopMarker';
-import { formatShapePoints } from '../util';
+import { formatShapePoints, projectStopTimeUpdates } from '../util';
 import LocationMarker from './LocationMarker';
 import BCycleMarker from './BCycleMarker';
 import LocateButton from './LocateButton';
@@ -98,6 +98,17 @@ function TransitMap({
   const routesById = useMemo(() => indexFirst(routes, (r) => [r.route_gid, r.route_short_name]), [routes]);
   const agenciesById = useMemo(() => indexFirst(agencies, (a) => [a.agency_gid]), [agencies]);
   const tripUpdatesByTripId = useMemo(() => indexFirst(tripUpdates, (i) => [i.trip_update.trip.trip_id]), [tripUpdates]);
+  const stopUpdatesByTripId = useMemo(() => {
+    const stopsByTripId = groupBy(stops, (s) => [s.trip_gid]);
+    const updates = new Map();
+    stopsByTripId.forEach((tripStops, tripId) => {
+      const tripUpdate = tripUpdatesByTripId.get(tripId);
+      if (tripUpdate) {
+        updates.set(tripId, projectStopTimeUpdates(tripStops, tripUpdate.trip_update.stop_time_update));
+      }
+    });
+    return updates;
+  }, [stops, tripUpdatesByTripId]);
   const alertsByRouteId = useMemo(() => groupBy(alerts, (a) => [a.alert.informed_entity?.[0]?.route_id]), [alerts]);
   // One entry per matching informed entity, so an alert can repeat for a stop
   const alertsByStopId = useMemo(() => groupBy(alerts, (a) => (a.alert.informed_entity || []).map((e) => e.stop_id)), [alerts]);
@@ -110,9 +121,9 @@ function TransitMap({
 
   const getStopUpdateByTripAndId = function (tripId, stopCode) {
     let stopUpdate = {};
-    const trip = tripUpdatesByTripId.get(tripId);
-    if (trip) {
-      trip.trip_update.stop_time_update.forEach((stu) => {
+    const stopTimeUpdates = stopUpdatesByTripId.get(tripId);
+    if (stopTimeUpdates) {
+      stopTimeUpdates.forEach((stu) => {
         if (stu.stop_id === stopCode) {
           stopUpdate = stu;
         }

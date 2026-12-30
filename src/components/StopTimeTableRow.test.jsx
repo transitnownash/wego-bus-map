@@ -64,3 +64,24 @@ test('shows skipped badge for stop-level skipped status', () => {
 
   expect(screen.getByText('Skipped')).toBeInTheDocument();
 });
+
+test('shows projected badge and time for projected stop updates', () => {
+  const stopTimeUpdate = {
+    stop_sequence: 1,
+    stop_id: 'GXOGREEN',
+    departure: { time: 1658545935 },
+    projected: true,
+  };
+  render(
+    <MemoryRouter>
+      <table>
+        <tbody>
+          <StopTimeTableRow stopTime={stopTime} stopTimeUpdate={stopTimeUpdate} />
+        </tbody>
+      </table>
+    </MemoryRouter>,
+  );
+
+  expect(screen.getByText('Projected')).toBeInTheDocument();
+  expect(screen.getByTitle('Projected Time')).toBeInTheDocument();
+});

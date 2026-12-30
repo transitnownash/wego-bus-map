@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { ProgressBar } from 'react-bootstrap';
-import { formatDistanceTraveled, isTimeLaterThanNow } from '../util';
+import { formatDistanceTraveled, isTimeLaterThanNow, projectStopTimeUpdates } from '../util';
 
 function TripProgressBar({ trip, tripUpdates = [] }) {
   // Guard against missing or empty stop_times
@@ -42,7 +42,7 @@ function TripProgressBar({ trip, tripUpdates = [] }) {
     return renderEmptyProgressBar();
   }
 
-  const currentStopUpdate = tripUpdates[0].trip_update.stop_time_update.find((item) => {
+  const currentStopUpdate = projectStopTimeUpdates(trip.stop_times, tripUpdates[0].trip_update.stop_time_update).find((item) => {
     if (typeof item.departure !== 'undefined' && item.departure.time * 1000 > Date.now()) {
       return true;
     }

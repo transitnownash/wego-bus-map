@@ -15,6 +15,7 @@ import {
   formatShapePoints,
   formatDistanceTraveled,
   getTripScheduleStatus,
+  projectStopTimeUpdates,
 } from '../util';
 import StopTimeTableRow from '../components/StopTimeTableRow';
 import TripTable from '../components/TripTable';
@@ -166,7 +167,7 @@ function Trip() {
   const filteredTripUpdatesBySequence = {};
   const totalTripDistance = lastStopTime.shape_dist_traveled;
   if (filteredTripUpdates.length > 0 && typeof filteredTripUpdates[0].trip_update.stop_time_update !== 'undefined') {
-    filteredTripUpdates[0].trip_update.stop_time_update.forEach((item, _i) => {
+    projectStopTimeUpdates(trip.stop_times, filteredTripUpdates[0].trip_update.stop_time_update).forEach((item, _i) => {
       filteredTripUpdatesBySequence[item.stop_sequence] = item;
     });
   }
