@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import {
-  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot,
+  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot,
 } from './util';
 import agenciesFixture from './fixtures/agencies.json';
 
@@ -213,6 +213,81 @@ test('isTimeLaterThanNow', () => {
 test('isTimeRangeIncludesNow', () => {
   expect(isTimeRangeIncludesNow('11:05:00', '12:30:00')).toEqual(true);
   expect(isTimeRangeIncludesNow('12:05:00', '12:30:00')).toEqual(false);
+});
+
+function withNow(date, fn) {
+  const previous = Date.now;
+  Date.now = () => date.getTime();
+  try {
+    fn();
+  } finally {
+    Date.now = previous;
+  }
+}
+
+test('parseGtfsTime resolves times past 24:00', () => {
+  const now = new Date(2023, 4, 28, 23, 45);
+  expect(parseGtfsTime('24:15:00', now)).toEqual(new Date(2023, 4, 29, 0, 15));
+  expect(parseGtfsTime(undefined, now)).toBeNull();
+});
+
+test('after midnight, late-night times resolve to the previous service day', () => {
+  withNow(new Date(2023, 4, 29, 0, 20), () => {
+    expect(isTimeLaterThanNow('23:30:00')).toEqual(false);
+    expect(isTimeLaterThanNow('24:15:00')).toEqual(false);
+    expect(isTimeLaterThanNow('24:45:00')).toEqual(true);
+    expect(isTimeLaterThanNow('05:00:00')).toEqual(true);
+    expect(isTimeRangeIncludesNow('23:30:00', '24:45:00')).toEqual(true);
+    expect(isTimeRangeIncludesNow('23:00:00', '24:15:00')).toEqual(false);
+  });
+});
+
+test('before midnight, trips ending after 24:00 are still upcoming', () => {
+  withNow(new Date(2023, 4, 28, 23, 45), () => {
+    expect(isTimeLaterThanNow('24:15:00')).toEqual(true);
+    expect(isTimeRangeIncludesNow('23:30:00', '24:15:00')).toEqual(true);
+  });
+});
+
+test('projectStopTimeUpdates carries delay to stops past the last update', () => {
+  const stopTimes = [
+    { stop_sequence: 1, stop_gid: 'A', departure_time: '10:00:00' },
+    { stop_sequence: 2, stop_gid: 'B', departure_time: '10:05:00' },
+    { stop_sequence: 3, stop_gid: 'C', departure_time: '10:10:00' },
+    { stop_sequence: 4, stop_gid: 'D', arrival_time: '10:20:00' },
+  ];
+  const updates = [
+    { stop_sequence: 1, departure: { time: 1000 } },
+    { stop_sequence: 2, arrival: { time: 1300 } },
+  ];
+  expect(projectStopTimeUpdates(stopTimes, updates)).toEqual([
+    ...updates,
+    { stop_sequence: 3, stop_id: 'C', departure: { time: 1600 }, projected: true },
+    { stop_sequence: 4, stop_id: 'D', departure: { time: 2200 }, projected: true },
+  ]);
+});
+
+test('projectStopTimeUpdates uses the last timed update and skips past untimed ones', () => {
+  const stopTimes = [
+    { stop_sequence: 1, stop_gid: 'A', departure_time: '10:00:00' },
+    { stop_sequence: 2, stop_gid: 'B', departure_time: '10:05:00' },
+    { stop_sequence: 3, stop_gid: 'C', departure_time: '10:10:00' },
+  ];
+  const updates = [
+    { stop_sequence: 1, departure: { time: 1000 } },
+    { stop_sequence: 2, schedule_relationship: 'Skipped' },
+  ];
+  expect(projectStopTimeUpdates(stopTimes, updates)).toEqual([
+    ...updates,
+    { stop_sequence: 3, stop_id: 'C', departure: { time: 1600 }, projected: true },
+  ]);
+});
+
+test('projectStopTimeUpdates leaves complete or empty updates alone', () => {
+  const stopTimes = [{ stop_sequence: 1, stop_gid: 'A', departure_time: '10:00:00' }];
+  const updates = [{ stop_sequence: 1, departure: { time: 1000 } }];
+  expect(projectStopTimeUpdates(stopTimes, updates)).toBe(updates);
+  expect(projectStopTimeUpdates(stopTimes, [])).toEqual([]);
 });
 
 test('test formatDistanceTraveled', () => {

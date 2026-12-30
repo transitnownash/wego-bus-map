@@ -89,7 +89,7 @@ function TimePoint({ scheduleData, updateData = {} }) {
   return (
     <div className="time-point">
       <div>
-        <strong className="text-dark" title="Updated Time">
+        <strong className="text-dark" title={updateData.projected ? 'Projected Time' : 'Updated Time'}>
           {renderNextDayIcon(isNextDay)}
           {updateTime}
         </strong>

@@ -8,7 +8,7 @@ import {
 import { Link } from 'react-router-dom';
 import { Tab, Tabs } from 'react-bootstrap';
 import {
-  isStopTimeUpdateLaterThanNow, renderBearing, renderSpeed, renderUnixTimestamp,
+  isStopTimeUpdateLaterThanNow, projectStopTimeUpdates, renderBearing, renderSpeed, renderUnixTimestamp,
 } from '../util';
 import TransitRouteHeader from './TransitRouteHeader.jsx';
 import StopCode from './StopCode.jsx';
@@ -29,10 +29,12 @@ function VehicleMarkerPopup({
     ? (<Link to={`/trips/${trip.trip_gid}`}>{trip.trip_gid}</Link>)
     : (<>{vehiclePositionData.vehicle.trip?.trip_id}</>);
   let tripStopTimes = [];
+  let stopTimeUpdates = [];
   if (trip.trip_gid && tripUpdate.trip_update && tripUpdate.trip_update.stop_time_update.length > 0) {
     isTripTabActive = true;
+    stopTimeUpdates = projectStopTimeUpdates(trip.stop_times, tripUpdate.trip_update.stop_time_update);
     tripStopTimes = trip.stop_times.filter((item) => {
-      const updateTime = tripUpdate.trip_update.stop_time_update.find((i) => i.stop_sequence === item.stop_sequence) || {};
+      const updateTime = stopTimeUpdates.find((i) => i.stop_sequence === item.stop_sequence) || {};
       // Always show stops that are skipped, even if they're in the past
       if (updateTime.schedule_relationship === 'Skipped') {
         return true;
@@ -99,7 +101,7 @@ function VehicleMarkerPopup({
               <table className="table table-sm table-striped small">
                 <tbody>
                   {tripStopTimes.map((item) => {
-                    const updateTime = tripUpdate.trip_update.stop_time_update.find((i) => i.stop_sequence === item.stop_sequence) || {};
+                    const updateTime = stopTimeUpdates.find((i) => i.stop_sequence === item.stop_sequence) || {};
                     return (
                       <tr key={`popup-${item.id}-${item.stop_sequence}`}>
                         <td><StopTimeSequence stopTime={item} /></td>
