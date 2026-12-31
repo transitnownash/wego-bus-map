@@ -59,6 +59,22 @@ test('expands a route to show its trips', async () => {
   expect(within(route87).getByRole('link', { name: 'Test Stop 19' })).toHaveAttribute('href', '/stops/STOP19');
 });
 
+test('lists trips in order of scheduled start time', async () => {
+  const { container } = renderWithRouter(<Performance />, { route: '/performance' });
+
+  await waitFor(() => {
+    expect(screen.queryByText(/Loading/i)).not.toBeInTheDocument();
+  });
+
+  const route14 = [...container.querySelectorAll('.route-performance')].find((el) => el.querySelector('.route-performance-badge').textContent === '14');
+  within(route14).getByRole('button').click();
+  await within(route14).findByRole('table');
+
+  const startTimes = [...route14.querySelectorAll('tbody tr td:first-child .text-nowrap:first-child')].map((el) => el.textContent);
+  expect(startTimes[0]).toMatch(/^6:00/);
+  expect(startTimes.at(-1)).toMatch(/^6:45/);
+});
+
 test('shows unavailable message when the realtime feed is down', async () => {
   performanceResponse = [];
   renderWithRouter(<Performance />, { route: '/performance' });

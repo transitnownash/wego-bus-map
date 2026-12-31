@@ -20,6 +20,9 @@ const IN_SERVICE = ['early', 'on_time', 'late'];
 
 const formatTime = (time) => parseGtfsTime(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
+// GTFS times are zero-padded HH:MM:SS (24:xx+ past midnight), so string order is time order.
+const byStartTime = (a, b) => (a.start_time ?? '99').localeCompare(b.start_time ?? '99');
+
 const SEGMENTS = [
   { status: 'early', label: 'early' },
   { status: 'on_time', label: 'on time' },
@@ -73,7 +76,7 @@ function RoutePerformanceRow({ route, performance }) {
               <tr><th>Trip</th><th>Delay</th><th>Next stop</th></tr>
             </thead>
             <tbody>
-              {performance.trips.map((trip) => {
+              {[...performance.trips].sort(byStartTime).map((trip) => {
                 const badge = STATUS_BADGES[trip.status] || STATUS_BADGES.no_data;
                 const isInService = IN_SERVICE.includes(trip.status);
                 return (
