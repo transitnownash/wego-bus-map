@@ -2,12 +2,15 @@
 
 exports[`renders TitleBar 1`] = `
 <div>
-  <div>
+  <nav
+    class="px-md-2 mb-3 border-bottom shadow-sm navbar navbar-expand-md navbar-light bg-dark"
+    data-bs-theme="dark"
+  >
     <div
-      class="d-flex flex-column flex-md-row align-items-center p-3 px-md-4 mb-3 navbar-dark bg-dark border-bottom shadow-sm"
+      class="container-fluid"
     >
       <a
-        class="text-light h3 mb-0"
+        class="h3 mb-0 navbar-brand"
         data-discover="true"
         href="/"
       >
@@ -20,94 +23,114 @@ exports[`renders TitleBar 1`] = `
         />
          WeGo Transit Map
       </a>
-      <div
-        class="h5 my-0 me-md-auto"
-      />
-      <nav
-        class="my-2 my-md-0 mr-md-3"
+      <button
+        aria-controls="title-bar-nav"
+        aria-label="Toggle navigation"
+        class="navbar-toggler collapsed"
+        type="button"
       >
-        <a
-          class="p-2 text-light text-nowrap"
-          data-discover="true"
-          href="/about"
+        <span
+          class="navbar-toggler-icon"
+        />
+      </button>
+      <div
+        class="navbar-collapse collapse"
+        id="title-bar-nav"
+      >
+        <div
+          class="ms-auto navbar-nav"
         >
-          <svg
-            aria-hidden="true"
-            class="svg-inline--fa fa-circle-info fa-fw"
-            data-icon="circle-info"
-            data-prefix="fas"
-            role="img"
-            viewBox="0 0 512 512"
+          <a
+            class="text-light text-nowrap nav-link"
+            data-discover="true"
+            data-rr-ui-event-key="/about"
+            href="/about"
           >
-            <path
-              d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 160a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm-8 64l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"
-              fill="currentColor"
-            />
-          </svg>
-           About
-        </a>
-        <a
-          class="p-2 text-light text-nowrap"
-          data-discover="true"
-          href="/routes"
-        >
-          <svg
-            aria-hidden="true"
-            class="svg-inline--fa fa-route fa-fw"
-            data-icon="route"
-            data-prefix="fas"
-            role="img"
-            viewBox="0 0 512 512"
+            <svg
+              aria-hidden="true"
+              class="svg-inline--fa fa-circle-info fa-fw"
+              data-icon="circle-info"
+              data-prefix="fas"
+              role="img"
+              viewBox="0 0 512 512"
+            >
+              <path
+                d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 160a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm-8 64l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"
+                fill="currentColor"
+              />
+            </svg>
+             
+            About
+          </a>
+          <a
+            class="text-light text-nowrap nav-link"
+            data-discover="true"
+            data-rr-ui-event-key="/routes"
+            href="/routes"
           >
-            <path
-              d="M512 96c0 50.2-59.1 125.1-84.6 155-3.8 4.4-9.4 6.1-14.5 5L320 256c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c53 0 96 43 96 96s-43 96-96 96l-276.4 0c8.7-9.9 19.3-22.6 30-36.8 6.3-8.4 12.8-17.6 19-27.2L416 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0c-53 0-96-43-96-96s43-96 96-96l39.8 0c-21-31.5-39.8-67.7-39.8-96 0-53 43-96 96-96s96 43 96 96zM117.1 489.1c-3.8 4.3-7.2 8.1-10.1 11.3l-1.8 2-.2-.2c-6 4.6-14.6 4-20-1.8-25.2-27.4-85-97.9-85-148.4 0-53 43-96 96-96s96 43 96 96c0 30-21.1 67-43.5 97.9-10.7 14.7-21.7 28-30.8 38.5l-.6 .7zM128 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM416 128a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"
-              fill="currentColor"
-            />
-          </svg>
-           Routes
-        </a>
-        <a
-          class="p-2 text-light text-nowrap"
-          data-discover="true"
-          href="/bcycle"
-        >
-          <svg
-            aria-hidden="true"
-            class="svg-inline--fa fa-bicycle fa-fw"
-            data-icon="bicycle"
-            data-prefix="fas"
-            role="img"
-            viewBox="0 0 640 512"
+            <svg
+              aria-hidden="true"
+              class="svg-inline--fa fa-route fa-fw"
+              data-icon="route"
+              data-prefix="fas"
+              role="img"
+              viewBox="0 0 512 512"
+            >
+              <path
+                d="M512 96c0 50.2-59.1 125.1-84.6 155-3.8 4.4-9.4 6.1-14.5 5L320 256c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c53 0 96 43 96 96s-43 96-96 96l-276.4 0c8.7-9.9 19.3-22.6 30-36.8 6.3-8.4 12.8-17.6 19-27.2L416 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0c-53 0-96-43-96-96s43-96 96-96l39.8 0c-21-31.5-39.8-67.7-39.8-96 0-53 43-96 96-96s96 43 96 96zM117.1 489.1c-3.8 4.3-7.2 8.1-10.1 11.3l-1.8 2-.2-.2c-6 4.6-14.6 4-20-1.8-25.2-27.4-85-97.9-85-148.4 0-53 43-96 96-96s96 43 96 96c0 30-21.1 67-43.5 97.9-10.7 14.7-21.7 28-30.8 38.5l-.6 .7zM128 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM416 128a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"
+                fill="currentColor"
+              />
+            </svg>
+             
+            Routes
+          </a>
+          <a
+            class="text-light text-nowrap nav-link"
+            data-discover="true"
+            data-rr-ui-event-key="/bcycle"
+            href="/bcycle"
           >
-            <path
-              d="M331.7 43.3C336 36.3 343.7 32 352 32l104 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-65.6 0 72.2 148.4c10.7-2.9 21.9-4.4 33.4-4.4 70.7 0 128 57.3 128 128s-57.3 128-128 128-128-57.3-128-128c0-42 20.2-79.2 51.4-102.6l-20.4-41.9-73.5 147c-2.3 4.8-6.3 8.8-11.4 11.2-.6 .3-1.2 .5-1.8 .7-2.9 1.1-5.9 1.6-8.9 1.5L271 368c-7.9 63.1-61.7 112-127 112-70.7 0-128-57.3-128-128S73.3 224 144 224c10.8 0 21.2 1.3 31.2 3.8l28.5-56.9-11.5-26.9-40.2 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l56 0c9.6 0 18.3 5.7 22.1 14.5l14.3 33.5 123.7 0-37.7-77.5c-3.6-7.4-3.2-16.2 1.2-23.2zM228.5 228.7l-45.6 91.3 84.8 0-39.1-91.3zM305.7 287l47.5-95-88.2 0 40.7 95zm168.7 75.5l-29.7-61c-12.8 13-20.7 30.8-20.7 50.5 0 39.8 32.2 72 72 72s72-32.2 72-72-32.2-72-72-72c-2.7 0-5.5 .2-8.1 .5l29.7 61c5.8 11.9 .8 26.3-11.1 32.1s-26.3 .8-32.1-11.1zM149.2 368c-20.2 0-33.4-21.3-24.3-39.4l24.2-48.5c-1.7-.1-3.4-.2-5.1-.2-39.8 0-72 32.2-72 72s32.2 72 72 72c34.3 0 62.9-23.9 70.2-56l-65 0z"
-              fill="currentColor"
-            />
-          </svg>
-           BCycle
-        </a>
-        <a
-          class="p-2 text-light text-nowrap"
-          data-discover="true"
-          href="/performance"
-        >
-          <svg
-            aria-hidden="true"
-            class="svg-inline--fa fa-gauge fa-fw"
-            data-icon="gauge"
-            data-prefix="fas"
-            role="img"
-            viewBox="0 0 512 512"
+            <svg
+              aria-hidden="true"
+              class="svg-inline--fa fa-bicycle fa-fw"
+              data-icon="bicycle"
+              data-prefix="fas"
+              role="img"
+              viewBox="0 0 640 512"
+            >
+              <path
+                d="M331.7 43.3C336 36.3 343.7 32 352 32l104 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-65.6 0 72.2 148.4c10.7-2.9 21.9-4.4 33.4-4.4 70.7 0 128 57.3 128 128s-57.3 128-128 128-128-57.3-128-128c0-42 20.2-79.2 51.4-102.6l-20.4-41.9-73.5 147c-2.3 4.8-6.3 8.8-11.4 11.2-.6 .3-1.2 .5-1.8 .7-2.9 1.1-5.9 1.6-8.9 1.5L271 368c-7.9 63.1-61.7 112-127 112-70.7 0-128-57.3-128-128S73.3 224 144 224c10.8 0 21.2 1.3 31.2 3.8l28.5-56.9-11.5-26.9-40.2 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l56 0c9.6 0 18.3 5.7 22.1 14.5l14.3 33.5 123.7 0-37.7-77.5c-3.6-7.4-3.2-16.2 1.2-23.2zM228.5 228.7l-45.6 91.3 84.8 0-39.1-91.3zM305.7 287l47.5-95-88.2 0 40.7 95zm168.7 75.5l-29.7-61c-12.8 13-20.7 30.8-20.7 50.5 0 39.8 32.2 72 72 72s72-32.2 72-72-32.2-72-72-72c-2.7 0-5.5 .2-8.1 .5l29.7 61c5.8 11.9 .8 26.3-11.1 32.1s-26.3 .8-32.1-11.1zM149.2 368c-20.2 0-33.4-21.3-24.3-39.4l24.2-48.5c-1.7-.1-3.4-.2-5.1-.2-39.8 0-72 32.2-72 72s32.2 72 72 72c34.3 0 62.9-23.9 70.2-56l-65 0z"
+                fill="currentColor"
+              />
+            </svg>
+             
+            BCycle
+          </a>
+          <a
+            class="text-light text-nowrap nav-link"
+            data-discover="true"
+            data-rr-ui-event-key="/performance"
+            href="/performance"
           >
-            <path
-              d="M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm320 96c0-26.9-16.5-49.9-40-59.3L280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 172.7c-23.5 9.5-40 32.5-40 59.3 0 35.3 28.7 64 64 64s64-28.7 64-64zM144 176a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm-16 80a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64zM400 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"
-              fill="currentColor"
-            />
-          </svg>
-           Performance
-        </a>
-      </nav>
+            <svg
+              aria-hidden="true"
+              class="svg-inline--fa fa-gauge fa-fw"
+              data-icon="gauge"
+              data-prefix="fas"
+              role="img"
+              viewBox="0 0 512 512"
+            >
+              <path
+                d="M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm320 96c0-26.9-16.5-49.9-40-59.3L280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 172.7c-23.5 9.5-40 32.5-40 59.3 0 35.3 28.7 64 64 64s64-28.7 64-64zM144 176a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm-16 80a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64zM400 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"
+                fill="currentColor"
+              />
+            </svg>
+             
+            Performance
+          </a>
+        </div>
+      </div>
     </div>
-  </div>
+  </nav>
 </div>
 `;
