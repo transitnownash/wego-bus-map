@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock, faBus, faTrain } from '@fortawesome/free-solid-svg-icons';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { getJSON, parseGtfsTime } from '../util';
+import { getJSON, parseGtfsTime, formatDelay } from '../util';
 import TransitRouteHeader from './TransitRouteHeader';
 import Headsign from './Headsign';
 
@@ -32,13 +32,7 @@ function getDelayStatus(scheduleDate, updateDate) {
   if (!updateDate) {
     return null;
   }
-  const diffMinutes = Math.round((updateDate - scheduleDate) / 60000);
-  if (diffMinutes === 0) {
-    return 'On Time';
-  }
-  const absMinutes = Math.abs(diffMinutes);
-  const unit = absMinutes === 1 ? 'minute' : 'minutes';
-  return diffMinutes > 0 ? `${absMinutes} ${unit} late` : `${absMinutes} ${unit} early`;
+  return formatDelay((updateDate - scheduleDate) / 1000);
 }
 
 // How long a departure is allowed to sit at "Due" before it's dropped from the list,

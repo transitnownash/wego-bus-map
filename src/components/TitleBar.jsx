@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { faRoute, faInfoCircle, faBicycle } from '@fortawesome/free-solid-svg-icons';
+import { faRoute, faInfoCircle, faBicycle, faGauge } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../resources/logo.svg';
 
@@ -16,9 +16,10 @@ function TitleBar({ hide = false }) {
         <div className="h5 my-0 me-md-auto">
         </div>
         <nav className="my-2 my-md-0 mr-md-3">
-          <Link className="p-2 text-light" to="/about"><FontAwesomeIcon icon={faInfoCircle} fixedWidth={true} /> About</Link>
-          <Link className="p-2 text-light" to="/routes"><FontAwesomeIcon icon={faRoute} fixedWidth={true} /> Routes</Link>
-          <Link className="p-2 text-light" to="/bcycle"><FontAwesomeIcon icon={faBicycle} fixedWidth={true} /> BCycle</Link>
+          <Link className="p-2 text-light text-nowrap" to="/about"><FontAwesomeIcon icon={faInfoCircle} fixedWidth={true} /> About</Link>
+          <Link className="p-2 text-light text-nowrap" to="/routes"><FontAwesomeIcon icon={faRoute} fixedWidth={true} /> Routes</Link>
+          <Link className="p-2 text-light text-nowrap" to="/bcycle"><FontAwesomeIcon icon={faBicycle} fixedWidth={true} /> BCycle</Link>
+          <Link className="p-2 text-light text-nowrap" to="/performance"><FontAwesomeIcon icon={faGauge} fixedWidth={true} /> Performance</Link>
         </nav>
       </div>
     </div>

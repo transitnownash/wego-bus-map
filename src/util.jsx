@@ -131,6 +131,31 @@ export async function getJSON(url, options = {}) {
   }
 }
 
+export function formatDelay(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes === 0) {
+    return 'On Time';
+  }
+  const absMinutes = Math.abs(minutes);
+  const unit = absMinutes === 1 ? 'minute' : 'minutes';
+  return minutes > 0 ? `${absMinutes} ${unit} late` : `${absMinutes} ${unit} early`;
+}
+
+export function formatSignedDelay(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes === 0) {
+    return '0 min';
+  }
+  const sign = minutes > 0 ? '+' : '\u2212';
+  const abs = Math.abs(minutes);
+  const hours = Math.floor(abs / 60);
+  const rest = abs % 60;
+  if (hours === 0) {
+    return `${sign}${rest} min`;
+  }
+  return rest === 0 ? `${sign}${hours} hr` : `${sign}${hours} hr ${rest} min`;
+}
+
 // Format a timestamp to human readable
 export function renderUnixTimestamp(timestamp, format) {
   if (!timestamp || typeof timestamp === 'undefined') {
