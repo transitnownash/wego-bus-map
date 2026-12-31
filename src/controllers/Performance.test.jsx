@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import React from 'react';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWithRouter } from '../test-utils';
 import routesFixture from '../fixtures/routes.json';
 import performanceFixture from '../fixtures/performance.json';
@@ -53,7 +53,7 @@ test('expands a route to show its trips', async () => {
   });
 
   const route87 = [...container.querySelectorAll('.route-performance')].find((el) => el.querySelector('.route-performance-badge').textContent === '87');
-  within(route87).getByRole('button').click();
+  fireEvent.click(within(route87).getByRole('button'));
   expect(await within(route87).findByText('Canceled')).toBeInTheDocument();
   expect(within(route87).getByText((_content, el) => el.tagName === 'DIV' && /^8:00\sAM\s–\s9:12\sAM$/.test(el.textContent))).toBeInTheDocument();
   expect(within(route87).getByRole('link', { name: 'Test Stop 19' })).toHaveAttribute('href', '/stops/STOP19');
@@ -67,7 +67,7 @@ test('lists trips in order of scheduled start time', async () => {
   });
 
   const route14 = [...container.querySelectorAll('.route-performance')].find((el) => el.querySelector('.route-performance-badge').textContent === '14');
-  within(route14).getByRole('button').click();
+  fireEvent.click(within(route14).getByRole('button'));
   await within(route14).findByRole('table');
 
   const startTimes = [...route14.querySelectorAll('tbody tr td:first-child .text-nowrap:first-child')].map((el) => el.textContent);
