@@ -9,6 +9,10 @@
     text-decoration: none;
     color: white;
   }
+  a.transit-route-header-performance:any-link {
+    color: var(--bs-dark);
+    font-variant-numeric: tabular-nums;
+  }
   .transit-route-header-alert-trigger {
     cursor: pointer;
   }

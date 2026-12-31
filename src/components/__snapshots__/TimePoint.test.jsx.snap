@@ -74,6 +74,12 @@ exports[`renders TimePoint with trip update 1`] = `
         9:55 PM
       </strike>
     </div>
+    <span
+      class="badge perf-on_time "
+      title="On time"
+    >
+      +5 min
+    </span>
   </div>
 </div>
 `;

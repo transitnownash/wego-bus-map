@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faMap, faMapSigns, faBus, faRuler, faFlag, faFlagCheckered, faExclamationTriangle,
+  faMap, faMapSigns, faBus, faRuler, faFlag, faFlagCheckered, faExclamationTriangle, faClock, faLocationDot,
 } from '@fortawesome/free-solid-svg-icons';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import NoMatch from './NoMatch';
@@ -15,6 +15,7 @@ import {
   formatShapePoints,
   formatDistanceTraveled,
   getTripScheduleStatus,
+  formatSignedDelay,
   projectStopTimeUpdates,
 } from '../util';
 import StopTimeTableRow from '../components/StopTimeTableRow';
@@ -28,10 +29,20 @@ import TimePointLegend from '../components/TimePointLegend';
 import TimePoint from '../components/TimePoint';
 import Headsign from '../components/Headsign';
 import usePolling from '../hooks/usePolling';
+import usePerformance, { findTripPerformance } from '../hooks/usePerformance';
+import { STATUS_BADGES, IN_SERVICE } from '../components/performanceStatus';
+import HelpTip from '../components/HelpTip';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_VEHICLE_POSITIONS_TTL = 7 * 1000;
 const REFRESH_TRIP_UPDATES_TTL = 60 * 1000;
+
+function describeAdherence(seconds) {
+  if (Math.round(seconds / 60) === 0) {
+    return 'On schedule';
+  }
+  return `${formatSignedDelay(Math.abs(seconds)).slice(1)} ${seconds > 0 ? 'behind' : 'ahead of'} schedule`;
+}
 
 function Trip() {
   const [routes, setRoutes] = useState({});
@@ -53,6 +64,7 @@ function Trip() {
   const { pathname } = useLocation();
   const params = useParams();
   const map = useRef();
+  const performance = usePerformance();
 
   // Consolidated check that things are ready to go
   const isUIReady = [
@@ -179,6 +191,13 @@ function Trip() {
     tripScheduleStatus = getTripScheduleStatus(filteredTripUpdates[0], trip.stop_times.length);
   }
 
+  const tripPerformance = findTripPerformance(performance, trip.trip_gid);
+  const isTripInService = IN_SERVICE.includes(tripPerformance?.status);
+  const nextStopTime = tripPerformance && tripPerformance.status !== 'canceled'
+    ? trip.stop_times.find((st) => Number(st.stop_sequence) === Number(tripPerformance.stop_sequence))
+    : null;
+  const showNextStop = nextStopTime && nextStopTime !== firstStopTime && nextStopTime !== lastStopTime;
+
   // Add route color to shape
   trip.shape.route_color = route.route_color;
 
@@ -239,6 +258,15 @@ function Trip() {
                 }
               </td>
             </tr>
+            {isTripInService && (
+              <tr>
+                <th className="text-nowrap align-middle"><FontAwesomeIcon icon={faClock} fixedWidth={true}></FontAwesomeIcon> Schedule</th>
+                <td>
+                  <span className={`performance-legend-swatch me-2 ${STATUS_BADGES[tripPerformance.status].className}`}></span>
+                  <HelpTip tip={`${STATUS_BADGES[tripPerformance.status].label}, from real-time predictions`}>{describeAdherence(tripPerformance.delay_seconds)}</HelpTip>
+                </td>
+              </tr>
+            )}
             <tr>
               <th className="text-nowrap align-middle"><FontAwesomeIcon icon={faMapSigns} fixedWidth={true}></FontAwesomeIcon> Headsign</th>
               <td><Headsign headsign={trip.trip_headsign} /></td>
@@ -260,6 +288,21 @@ function Trip() {
                 </div>
               </td>
             </tr>
+            {showNextStop && (
+              <tr>
+                <th className="text-nowrap align-middle"><FontAwesomeIcon icon={faLocationDot} fixedWidth={true}></FontAwesomeIcon> Next Stop</th>
+                <td>
+                  <div className="d-flex align-items-center">
+                    <div className="pe-2 text-center text-nowrap">
+                      <TimePoint scheduleData={nextStopTime} updateData={filteredTripUpdatesBySequence[nextStopTime.stop_sequence]} />
+                    </div>
+                    <div className="ps-2 border-start border-gray border-5">
+                      <Link to={`/stops/${nextStopTime.stop.stop_code}`} className={'fw-bold'}>{nextStopTime.stop.stop_name}</Link>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            )}
             <tr>
               <th className="text-nowrap align-middle"><FontAwesomeIcon icon={faFlagCheckered} fixedWidth={true}></FontAwesomeIcon> Ends</th>
               <td>

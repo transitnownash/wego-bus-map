@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import {
-  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot, formatDelay, formatSignedDelay,
+  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot, formatSignedDelay,
 } from './util';
 import agenciesFixture from './fixtures/agencies.json';
 
@@ -415,14 +415,6 @@ test('isLikelyBot', () => {
   expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' })).toBe(true);
   expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', webdriver: true })).toBe(true);
   expect(isLikelyBot({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1' })).toBe(false);
-});
-
-test('formatDelay', () => {
-  expect(formatDelay(0)).toBe('On Time');
-  expect(formatDelay(20)).toBe('On Time');
-  expect(formatDelay(60)).toBe('1 minute late');
-  expect(formatDelay(626)).toBe('10 minutes late');
-  expect(formatDelay(-120)).toBe('2 minutes early');
 });
 
 test('formatSignedDelay', () => {

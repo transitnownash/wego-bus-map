@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock, faBus, faTrain } from '@fortawesome/free-solid-svg-icons';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { getJSON, parseGtfsTime, formatDelay } from '../util';
+import { getJSON, parseGtfsTime } from '../util';
 import TransitRouteHeader from './TransitRouteHeader';
 import Headsign from './Headsign';
+import DelayBadge from './DelayBadge';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_NEXT_DEPARTURES_TTL = 30 * 1000;
@@ -26,13 +27,6 @@ function getUpdateDate(stopTimeUpdate) {
     return new Date(stopTimeUpdate.arrival.time * 1000);
   }
   return null;
-}
-
-function getDelayStatus(scheduleDate, updateDate) {
-  if (!updateDate) {
-    return null;
-  }
-  return formatDelay((updateDate - scheduleDate) / 1000);
 }
 
 // How long a departure is allowed to sit at "Due" before it's dropped from the list,
@@ -87,7 +81,7 @@ function NextDeparturesTable({ stopCode, stopGid, tripUpdates = [], vehiclePosit
     return {
       trip,
       bestDate,
-      delayStatus: getDelayStatus(scheduleDate, updateDate),
+      delaySeconds: updateDate ? (updateDate - scheduleDate) / 1000 : null,
       etaMinutes: getEtaMinutes(bestDate),
     };
   }).filter(({ etaMinutes }) => etaMinutes > -DEPARTED_GRACE_PERIOD_MINUTES);
@@ -109,7 +103,7 @@ function NextDeparturesTable({ stopCode, stopGid, tripUpdates = [], vehiclePosit
             </tr>
           </thead>
           <tbody>
-            {visibleDepartures.map(({ trip, bestDate, delayStatus, etaMinutes }) => {
+            {visibleDepartures.map(({ trip, bestDate, delaySeconds, etaMinutes }) => {
               const { route } = trip;
               const hasVehicleAssigned = vehiclePositions.some((vp) => vp.vehicle?.trip?.trip_id === trip.trip_gid);
               const vehicleIcon = route.route_type === '2' ? faTrain : faBus;
@@ -134,7 +128,7 @@ function NextDeparturesTable({ stopCode, stopGid, tripUpdates = [], vehiclePosit
                   </td>
                   <td className="align-middle text-center text-nowrap">
                     {formatEta(etaMinutes)}
-                    {delayStatus && ` (${delayStatus})`}
+                    {delaySeconds !== null && <div><DelayBadge seconds={delaySeconds} /></div>}
                   </td>
                 </tr>
               );

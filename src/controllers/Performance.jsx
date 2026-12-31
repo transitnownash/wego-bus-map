@@ -8,14 +8,13 @@ import DelayHistogram from '../components/DelayHistogram';
 import RoutePerformanceRow, { RoutePerformanceHeader } from '../components/RoutePerformanceRow';
 import PerformanceLegend from '../components/PerformanceLegend';
 import HelpTip from '../components/HelpTip';
+import PerformanceShareBar from '../components/PerformanceShareBar';
 import usePolling from '../hooks/usePolling';
-import { getJSON, formatSignedDelay, renderUnixTimestamp } from '../util';
+import { getJSON, formatPct, formatSignedDelay, renderUnixTimestamp } from '../util';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_PERFORMANCE_TTL = 30 * 1000;
 const STALE_AFTER_SECONDS = 120;
-
-const formatPct = (value) => `${Math.round(value * 100)}%`;
 
 function sortRoutes(a, b) {
   if (a.median_delay_seconds === null) return 1;
@@ -119,11 +118,11 @@ function Performance() {
                     {nextUpdateAt && <NextUpdateCountdown at={nextUpdateAt} />}
                   </div>
                 </div>
-                <div className="performance-share-bar my-3" role="img" aria-label={`${formatPct(summary.early_pct)} early, ${formatPct(summary.on_time_pct)} on time, ${formatPct(summary.late_pct)} late`}>
-                  {[['early', summary.early_pct], ['on_time', summary.on_time_pct], ['late', summary.late_pct]].filter(([, pct]) => pct > 0).map(([status, pct]) => (
-                    <span key={status} className={`perf-${status}`} style={{ flexGrow: pct }}></span>
-                  ))}
-                </div>
+                <PerformanceShareBar
+                  className="my-3"
+                  values={{ early: summary.early_pct, on_time: summary.on_time_pct, late: summary.late_pct }}
+                  label={`${formatPct(summary.early_pct)} early, ${formatPct(summary.on_time_pct)} on time, ${formatPct(summary.late_pct)} late`}
+                />
                 <PerformanceLegend values={{ early: formatPct(summary.early_pct), on_time: formatPct(summary.on_time_pct), late: formatPct(summary.late_pct) }} />
                 <div className="performance-stats mt-3">
                   <div className="row row-cols-2 row-cols-md-4 g-3">

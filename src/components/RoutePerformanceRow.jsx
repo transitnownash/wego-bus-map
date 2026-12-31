@@ -5,29 +5,14 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { formatSignedDelay, parseGtfsTime } from '../util';
+import PerformanceShareBar from './PerformanceShareBar';
+import { STATUS_BADGES, IN_SERVICE, countStatuses, describeCounts } from './performanceStatus';
 import './RoutePerformanceRow.scss';
-
-const STATUS_BADGES = {
-  on_time: { label: 'On time', className: 'perf-on_time' },
-  early: { label: 'Early', className: 'perf-early' },
-  late: { label: 'Late', className: 'perf-late' },
-  not_departed: { label: 'Not departed', className: 'text-bg-light border' },
-  canceled: { label: 'Canceled', className: 'bg-danger text-white' },
-  no_data: { label: 'No data', className: 'bg-secondary text-white' },
-};
-
-const IN_SERVICE = ['early', 'on_time', 'late'];
 
 const formatTime = (time) => parseGtfsTime(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 // GTFS times are zero-padded HH:MM:SS (24:xx+ past midnight), so string order is time order.
 const byStartTime = (a, b) => (a.start_time ?? '99').localeCompare(b.start_time ?? '99');
-
-const SEGMENTS = [
-  { status: 'early', label: 'early' },
-  { status: 'on_time', label: 'on time' },
-  { status: 'late', label: 'late' },
-];
 
 export function RoutePerformanceHeader() {
   return (
@@ -42,9 +27,8 @@ export function RoutePerformanceHeader() {
 
 function RoutePerformanceRow({ route, performance }) {
   const [isOpen, setOpen] = useState(false);
-  const counts = SEGMENTS.map((s) => ({ ...s, count: performance.trips.filter((t) => t.status === s.status).length }));
-  const total = counts.reduce((sum, s) => sum + s.count, 0);
-  const summaryLabel = counts.map((s) => `${s.count} ${s.label}`).join(' · ');
+  const counts = countStatuses(performance.trips);
+  const summaryLabel = describeCounts(counts);
   const badgeStyle = route ? { backgroundColor: `#${route.route_color}`, color: `#${route.route_text_color}` } : {};
 
   return (
@@ -62,11 +46,7 @@ function RoutePerformanceRow({ route, performance }) {
           {performance.trips_in_service} {performance.trips_in_service === 1 ? 'trip' : 'trips'}
         </span>
         <OverlayTrigger placement="top" overlay={<Tooltip>{summaryLabel}</Tooltip>}>
-          <span className="route-performance-cell-bar route-performance-bar" role="img" aria-label={summaryLabel}>
-            {total > 0 && counts.filter((s) => s.count > 0).map((s) => (
-              <span key={s.status} className={`route-performance-segment perf-${s.status}`} style={{ flexGrow: s.count }}></span>
-            ))}
-          </span>
+          <PerformanceShareBar className="route-performance-cell-bar" values={counts} label={summaryLabel} />
         </OverlayTrigger>
       </button>
       {isOpen && (

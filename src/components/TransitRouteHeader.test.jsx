@@ -50,3 +50,22 @@ test('renders TransitRouteHeader with invalid route.', () => {
   expect(screen.getByText('Not Assigned to Route')).toBeInTheDocument();
   expect(container).toMatchSnapshot();
 });
+
+test('renders median delay chip when performance is given', () => {
+  const performance = { median_delay_seconds: 300, trips: [{ status: 'late' }, { status: 'on_time' }] };
+  render(
+    <Router>
+      <TransitRouteHeader route={routeFixture} performance={performance} />
+    </Router>,
+  );
+  expect(screen.getByRole('link', { name: '+5 min' })).toHaveAttribute('href', '/performance');
+});
+
+test('omits median delay chip when there is no median', () => {
+  render(
+    <Router>
+      <TransitRouteHeader route={routeFixture} performance={{ median_delay_seconds: null, trips: [] }} />
+    </Router>,
+  );
+  expect(screen.queryByRole('link', { name: /min/ })).toBeNull();
+});

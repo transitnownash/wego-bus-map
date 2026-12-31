@@ -14,7 +14,7 @@ function PerformanceLegend({ values = {} }) {
       {ITEMS.map((item) => (
         <span key={item.status}>
           <span className={`performance-legend-swatch me-1 perf-${item.status}`}></span>
-          {values[item.status] && <strong className="me-1">{values[item.status]}</strong>}
+          {values[item.status] !== undefined && <strong className="me-1">{values[item.status]}</strong>}
           <HelpTip tip={item.tip}>{item.label}</HelpTip>
           <span className="text-body-secondary ms-1">({item.range})</span>
         </span>

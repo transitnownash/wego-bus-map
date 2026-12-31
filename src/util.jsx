@@ -131,14 +131,8 @@ export async function getJSON(url, options = {}) {
   }
 }
 
-export function formatDelay(seconds) {
-  const minutes = Math.round(seconds / 60);
-  if (minutes === 0) {
-    return 'On Time';
-  }
-  const absMinutes = Math.abs(minutes);
-  const unit = absMinutes === 1 ? 'minute' : 'minutes';
-  return minutes > 0 ? `${absMinutes} ${unit} late` : `${absMinutes} ${unit} early`;
+export function formatPct(value) {
+  return `${Math.round(value * 100)}%`;
 }
 
 export function formatSignedDelay(seconds) {

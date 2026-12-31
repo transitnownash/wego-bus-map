@@ -101,7 +101,8 @@ test('renders next departures table', async () => {
   expect(screen.getAllByText('4').length).toEqual(2);
   expect(screen.getAllByText('SHELBY', { exact: false }).length).toEqual(2);
   // First trip has a matching stop_time_update, so it gets a relative time plus a delay status
-  expect(screen.getByText((_content, el) => el.tagName === 'TD' && el.textContent === 'in 30 minutes (5 minutes late)')).toBeInTheDocument();
+  expect(screen.getByText((_content, el) => el.tagName === 'TD' && el.textContent === 'in 30 minutes+5 min')).toBeInTheDocument();
+  expect(screen.getByText('+5 min')).toHaveClass('perf-on_time');
   // Second trip has no matching stop_time_update, so it only shows the relative time
   expect(screen.getByText((_content, el) => el.tagName === 'TD' && el.textContent === 'in 1 hour')).toBeInTheDocument();
   // First trip has a vehicle assigned in vehiclePositions

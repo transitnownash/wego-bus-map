@@ -6,11 +6,13 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import AlertModal from './AlertModal';
+import { countStatuses, describeCounts } from './performanceStatus';
+import { formatSignedDelay } from '../util';
 import busIcon from '../resources/bus.svg';
 import trainIcon from '../resources/train.svg';
 import './TransitRouteHeader.scss';
 
-function TransitRouteHeader({ route, alerts = [], showRouteType = false }) {
+function TransitRouteHeader({ route, alerts = [], showRouteType = false, performance = null }) {
   const [alertModalShow, setAlertModalShow] = useState(false);
 
   if (typeof route !== 'object' || !route.route_gid) {
@@ -43,6 +45,13 @@ function TransitRouteHeader({ route, alerts = [], showRouteType = false }) {
       <div className="flex-grow-1 align-bottom">
         <Link to={`/routes/${route.route_gid}`}><span className="badge text-bg-light">{route.route_short_name}</span> {route.route_long_name}</Link>
       </div>
+      {performance && performance.median_delay_seconds !== null && (
+        <div className="ms-2">
+          <OverlayTrigger placement={'top'} overlay={<Tooltip>{`Median delay \u00b7 ${describeCounts(countStatuses(performance.trips))}`}</Tooltip>}>
+            <Link to="/performance" className="badge text-bg-light transit-route-header-performance">{formatSignedDelay(performance.median_delay_seconds)}</Link>
+          </OverlayTrigger>
+        </div>
+      )}
       <div>
         {alerts.length > 0 && (
           <div className="ms-2">
@@ -65,6 +74,10 @@ TransitRouteHeader.propTypes = {
   route: PropTypes.object.isRequired,
   alerts: PropTypes.array,
   showRouteType: PropTypes.bool,
+  performance: PropTypes.shape({
+    median_delay_seconds: PropTypes.number,
+    trips: PropTypes.array.isRequired,
+  }),
 };
 
 export default TransitRouteHeader;
