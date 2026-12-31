@@ -23,6 +23,7 @@ import DateSelector from '../components/DateSelector';
 import Headsign from '../components/Headsign';
 import NextDeparturesTable from '../components/NextDeparturesTable';
 import usePolling from '../hooks/usePolling';
+import usePerformance, { findRoutePerformance } from '../hooks/usePerformance';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_VEHICLE_POSITIONS_TTL = 7000;
@@ -76,6 +77,7 @@ function Stops() {
   const [isLoadingTripDate, setIsLoadingTripDate] = useState(false);
   const map = useRef(null);
   const params = useParams();
+  const performance = usePerformance();
 
   // Consolidated check that things are ready to go
   const isUIReady = [
@@ -273,7 +275,7 @@ function Stops() {
                 const routeAlerts = alertsByRoute.get(item.route_gid) || [];
                 return (
                   <div key={item.id} className="col-md-4">
-                    <TransitRouteHeader route={item} alerts={routeAlerts} showRouteType={true}></TransitRouteHeader>
+                    <TransitRouteHeader route={item} alerts={routeAlerts} showRouteType={true} performance={findRoutePerformance(performance, item.route_gid)}></TransitRouteHeader>
                   </div>
                 );
               })}

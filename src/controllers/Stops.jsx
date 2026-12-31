@@ -86,7 +86,7 @@ function Stops() {
       </div>
     ),
     bottomLeft: (
-      <div className="d-flex map-bottom-left-container">
+      <div className="d-flex gap-2 map-bottom-left-container">
         <AlertButton alerts={allAlerts} buttonAction={() => setAlertModalShow(true)}></AlertButton>
         <LocateButton buttonAction={() => locateUserOnMap(map)}></LocateButton>
       </div>

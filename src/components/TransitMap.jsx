@@ -267,7 +267,7 @@ function TransitMap({
         ? (
           <>{mapControls.bottomLeft}</>
         ) : (
-          <div className="d-flex map-bottom-left-container">
+          <div className="d-flex gap-2 map-bottom-left-container">
             <LocateButton buttonAction={() => locateUserOnMap(map)}></LocateButton>
           </div>
         )

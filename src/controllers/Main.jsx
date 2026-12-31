@@ -8,6 +8,8 @@ import AlertButton from '../components/AlertButton';
 import { getJSON } from '../util';
 import DataFetchError from '../components/DataFetchError';
 import usePolling from '../hooks/usePolling';
+import usePerformance from '../hooks/usePerformance';
+import PerformanceButton from '../components/PerformanceButton';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const GBFS_BASE_URL = 'https://gbfs.bcycle.com/bcycle_nashville';
@@ -75,6 +77,7 @@ function Main() {
   const [dataFetchError, setDataFetchError] = useState(false);
   const [alertModalShow, setAlertModalShow] = useState(false);
   const map = useRef(null);
+  const performance = usePerformance();
 
   // Consolidated check that things are ready to go
   const isUIReady = [isRoutesLoaded, isAlertLoaded, isTripUpdateLoaded, isAgencyLoaded, isVehiclePositionLoaded].every((a) => a === true);
@@ -162,8 +165,9 @@ function Main() {
       </div>
     ),
     bottomLeft: (
-      <div className="d-flex map-bottom-left-container">
+      <div className="d-flex gap-2 map-bottom-left-container">
         <AlertButton alerts={allAlerts} buttonAction={() => setAlertModalShow(true)}></AlertButton>
+        {performance && <PerformanceButton summary={performance.summary} />}
         <LocateButton buttonAction={() => locateUserOnMap(map)}></LocateButton>
       </div>
     ),

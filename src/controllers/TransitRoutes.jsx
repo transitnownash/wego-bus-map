@@ -10,6 +10,7 @@ import TransitRouteHeader from '../components/TransitRouteHeader';
 import RouteLegend from '../components/RouteLegend';
 import TransitMap from '../components/TransitMap';
 import usePolling from '../hooks/usePolling';
+import usePerformance, { findRoutePerformance } from '../hooks/usePerformance';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_ALERTS_TTL = 60 * 1000;
@@ -25,6 +26,7 @@ function TransitRoutes() {
   const [selectedColors, setSelectedColors] = useState([]);
   const map = useRef(null);
   const navigate = useNavigate();
+  const performance = usePerformance();
 
   // Consolidated check that things are ready to go
   const isUIReady = [isRoutesLoaded, isRouteShapesLoaded, isAlertLoaded].every((a) => a === true);
@@ -85,7 +87,7 @@ function TransitRoutes() {
         {sortedRoutes.map((item, _index) => {
           const routeAlerts = alerts.filter((a) => Array.isArray(a.alert?.informed_entity)
             && a.alert.informed_entity.some((ent) => ent.route_id === item.route_short_name));
-          return (<TransitRouteHeader key={item.id} route={item} alerts={routeAlerts} showRouteType={true}></TransitRouteHeader>);
+          return (<TransitRouteHeader key={item.id} route={item} alerts={routeAlerts} showRouteType={true} performance={findRoutePerformance(performance, item.route_gid)}></TransitRouteHeader>);
         })}
       </div>
       <Footer></Footer>

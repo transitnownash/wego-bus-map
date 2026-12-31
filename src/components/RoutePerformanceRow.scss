@@ -64,19 +64,6 @@
   text-overflow: ellipsis;
 }
 
-.route-performance-bar {
-  display: flex;
-  gap: 2px;
-  height: 0.75rem;
-}
-
-.route-performance-segment {
-  min-width: 4px;
-  &:first-child { border-radius: 4px 0 0 4px; }
-  &:last-child { border-radius: 0 4px 4px 0; }
-  &:only-child { border-radius: 4px; }
-}
-
 .route-performance-trips {
   padding: 0 0.5rem 0.75rem 2.25rem;
   background-color: var(--bs-tertiary-bg);

@@ -8,7 +8,7 @@ function LocateButton({ buttonAction = () => { console.error('No buttonAction se
     return null;
   }
   return (
-    <button className="btn btn-sm bg-dark text-light ms-2" onClick={buttonAction}><FontAwesomeIcon icon={faLocationArrow} fixedWidth={true}></FontAwesomeIcon></button>
+    <button className="btn btn-sm btn-primary bg-dark" onClick={buttonAction}><FontAwesomeIcon icon={faLocationArrow} fixedWidth={true}></FontAwesomeIcon></button>
   );
 }
 

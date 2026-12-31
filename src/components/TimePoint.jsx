@@ -3,7 +3,8 @@ import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalendarDay, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { formatStopTimeUpdate } from '../util';
+import { formatStopTimeUpdate, parseGtfsTime } from '../util';
+import DelayBadge from './DelayBadge';
 import './TimePoint.scss';
 
 function TimePoint({ scheduleData, updateData = {} }) {
@@ -84,6 +85,7 @@ function TimePoint({ scheduleData, updateData = {} }) {
       </div>
     );
   }
+  const delaySeconds = updateTime - parseGtfsTime(scheduleData.departure_time || scheduleData.arrival_time, new Date(updateTime * 1000)) / 1000;
   updateTime = formatStopTimeUpdate(updateData);
 
   return (
@@ -103,11 +105,7 @@ function TimePoint({ scheduleData, updateData = {} }) {
           </strike>
         </div>
       )}
-      {scheduleTime === updateTime && (
-        <div className="small">
-          (On Time)
-        </div>
-      )}
+      <DelayBadge seconds={delaySeconds} />
     </div>
   );
 }

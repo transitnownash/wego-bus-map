@@ -14,6 +14,8 @@ import AlertList from '../components/AlertList';
 import DataFetchError from '../components/DataFetchError';
 import TransitRouteHeader from '../components/TransitRouteHeader';
 import usePolling from '../hooks/usePolling';
+import usePerformance, { findRoutePerformance } from '../hooks/usePerformance';
+import RoutePerformanceSummary from '../components/RoutePerformanceSummary';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_VEHICLE_POSITIONS_TTL = 10 * 1000;
@@ -51,6 +53,7 @@ function TransitRoute() {
   const [isMapCentered, setIsMapCentered] = useState(false);
   const params = useParams();
   const map = useRef(null);
+  const performance = usePerformance();
 
   // Consolidated check that things are ready to go
   const isUIReady = [
@@ -153,6 +156,9 @@ function TransitRoute() {
       .filter((ie) => typeof ie.route_id !== 'undefined')
       .some((ie) => String(ie.route_id) === String(route.route_gid) || String(ie.route_id) === String(route.route_short_name)));
 
+  const routePerformance = findRoutePerformance(performance, route.route_gid);
+  const performanceSummary = routePerformance && <RoutePerformanceSummary performance={routePerformance} />;
+
   // Load in selected date
   const handleDateFieldChange = (event) => {
     if (!event.target.value) {
@@ -176,6 +182,7 @@ function TransitRoute() {
         <div className="container transit-route">
           <TransitRouteHeader route={route} alerts={routeAlerts} showRouteType={true} />
           <AlertList alerts={routeAlerts} routes={[route]}></AlertList>
+          {performanceSummary}
           <TripTable route={route} routeTrips={routeTrips} tripUpdates={tripUpdates} scheduleDate={scheduleDate} handleDateFieldChange={handleDateFieldChange} isLoadingTripDate={isLoadingTripDate}></TripTable>
         </div>
         <Footer />
@@ -196,6 +203,7 @@ function TransitRoute() {
         <TransitRouteHeader route={route} alerts={routeAlerts} showRouteType={true} />
         <TransitMap vehicleMarkers={filteredVehiclePositions} routes={[route]} agencies={agencies} routeShapes={coloredRouteShapes} routeStops={mapStops} alerts={routeAlerts} tripUpdates={tripUpdates} map={map} center={[center.lat, center.lng]}></TransitMap>
         <AlertList alerts={routeAlerts} routes={[route]} showHorizontal></AlertList>
+        {performanceSummary}
         <TripTable route={route} routeTrips={routeTrips} tripUpdates={tripUpdates} scheduleDate={scheduleDate} handleDateFieldChange={handleDateFieldChange} isLoadingTripDate={isLoadingTripDate}></TripTable>
       </div>
       <Footer />
