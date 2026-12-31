@@ -1,0 +1,56 @@
+.delay-histogram-plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 160px;
+  padding-top: 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.delay-histogram-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(var(--bs-body-color-rgb), 0.06);
+  border-radius: 4px 4px 0 0;
+}
+
+.delay-histogram-bin {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  outline-offset: 2px;
+
+  &:hover, &:focus-visible {
+    background-color: rgba(var(--bs-body-color-rgb), 0.08);
+  }
+}
+
+.delay-histogram-bar {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+}
+
+.delay-histogram-value {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.delay-histogram-axis {
+  position: relative;
+  height: 1.25rem;
+}
+
+.delay-histogram-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}

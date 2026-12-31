@@ -16,6 +16,7 @@ const Stops = lazy(() => import('./controllers/Stops'));
 const Stop = lazy(() => import('./controllers/Stop'));
 const NoMatch = lazy(() => import('./controllers/NoMatch'));
 const BCycle = lazy(() => import('./controllers/BCycle'));
+const Performance = lazy(() => import('./controllers/Performance'));
 
 function App() {
   React.useEffect(() => {
@@ -44,6 +45,7 @@ function App() {
             <Route path="/stops" element={<Stops />} />
             <Route path="/stops/:stop_code" element={<Stop />} />
             <Route path="/bcycle" element={<BCycle />} />
+            <Route path="/performance" element={<Performance />} />
             <Route path="*" element={<NoMatch />} />
           </Routes>
         </Suspense>
