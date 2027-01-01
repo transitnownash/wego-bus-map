@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TitleBar from '../components/TitleBar';
 import LoadingScreen from '../components/LoadingScreen';
-import L from 'leaflet';
-import { getJSON, formatShapePoints } from '../util';
+import { boundsOf, getJSON, formatShapePoints } from '../util';
 import Footer from '../components/Footer';
 import DataFetchError from '../components/DataFetchError';
 import TransitRouteHeader from '../components/TransitRouteHeader';
@@ -40,8 +39,8 @@ function TransitRoutes() {
           .then((rs) => rs.data.map((shape) => ({
             ...shape,
             route_color: route.route_color,
-            tooltip: `${route.route_short_name} - ${route.route_long_name}`,
-            shapeEventHandlers: { click: () => navigate(`/routes/${route.route_gid}`) },
+            tooltip: <TransitRouteHeader route={route} showRouteType={true} />,
+            onClick: () => navigate(`/routes/${route.route_gid}`),
           })))));
       })
       .then((shapesByRoute) => setRouteShapes(shapesByRoute.flat()))
@@ -78,7 +77,7 @@ function TransitRoutes() {
       <TitleBar></TitleBar>
       <div className="container transit-routes">
         <div className="position-relative">
-          <TransitMap key={selectedColors.join()} routes={routes} routeShapes={visibleShapes} map={map} minZoom={8} bounds={visibleShapes.length > 0 ? L.latLngBounds(formatShapePoints(visibleShapes.flatMap((s) => s.points))) : undefined} shapeWeight={4}></TransitMap>
+          <TransitMap key={selectedColors.join()} routes={routes} routeShapes={visibleShapes} map={map} minZoom={8} bounds={boundsOf(formatShapePoints(visibleShapes.flatMap((s) => s.points)))} shapeWeight={4}></TransitMap>
           {visibleShapes.length === 0 && (
             <div className="map-message alert alert-light shadow-sm">No routes in this category are running today.</div>
           )}

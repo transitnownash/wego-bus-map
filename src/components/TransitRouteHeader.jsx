@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import L from 'leaflet';
 import { Tooltip, OverlayTrigger } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import AlertModal from './AlertModal';
 import { countStatuses, describeCounts } from './performanceStatus';
-import { formatSignedDelay } from '../util';
+import { canHover, formatSignedDelay } from '../util';
 import busIcon from '../resources/bus.svg';
 import trainIcon from '../resources/train.svg';
 import './TransitRouteHeader.scss';
@@ -42,7 +41,7 @@ function TransitRouteHeader({ route, alerts = [], showRouteType = false, perform
           <img className="me-2" style={{ height: '1.5rem' }} src={vehicleIcon} alt="Icon" title={`Route Type: ${route?.route_type}` } />
         </div>
       )}
-      <div className="flex-grow-1 align-bottom">
+      <div className="transit-route-header-name flex-grow-1 align-bottom">
         <Link to={`/routes/${route.route_gid}`}><span className="badge text-bg-light">{route.route_short_name}</span> {route.route_long_name}</Link>
       </div>
       {performance && performance.median_delay_seconds !== null && (
@@ -55,7 +54,7 @@ function TransitRouteHeader({ route, alerts = [], showRouteType = false, perform
       <div>
         {alerts.length > 0 && (
           <div className="ms-2">
-            {L.Browser.mobile === false ? (
+            {canHover() ? (
               <OverlayTrigger placement={'top'} overlay={<Tooltip>{alerts.length > 1 ? `${alerts.length} alerts` : '1 alert'}</Tooltip>}>
                 {routeAlertIcon}
               </OverlayTrigger>

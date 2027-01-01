@@ -1,45 +1,63 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import L from 'leaflet';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faClock, faWarning, faLandmark, faDirections,
 } from '@fortawesome/free-solid-svg-icons';
-import {
-  Circle, Marker, Popup, Tooltip,
-} from 'react-leaflet';
 import TimePoint from './TimePoint';
 import StopTimeSequence from './StopTimeSequence';
-import stopIconImage from '../resources/stop.svg';
 import StopAccessibilityInformation from './StopAccessibilityInformation';
 import { isStopTimeUpdateLaterThanNow } from '../util';
-import './StopMarker.scss';
 import StopCode from './StopCode';
-import cachedIcon from '../lib/iconCache';
+import { circleFeature } from '../lib/mapLayers';
+
+const RADIUS_STOP_ALERT_METERS = 80;
+// Transit centers the feed doesn't mark as stations (location_type 1)
+const TRANSIT_CENTER_STOP_GIDS = ['HBHS', 'MTC_12'];
+
+export function stopIcon(stop) {
+  if (stop.stop_gid?.startsWith('MCS')) {
+    return 'station-rail';
+  }
+  if (stop.location_type === '1' || TRANSIT_CENTER_STOP_GIDS.includes(stop.stop_gid)) {
+    return 'station-hub';
+  }
+  if (/PARK (AND|&) RIDE/i.test(stop.stop_name)) {
+    return 'park-ride';
+  }
+  return 'stop';
+}
+
+export function stopFeature(key, stop, stopTime = {}, stopUpdate = {}, isPassed = false) {
+  const isStale = isPassed || (typeof stopTime.departure_time !== 'undefined' && !isStopTimeUpdateLaterThanNow(stopTime, stopUpdate));
+  let size = isStale ? 0.8 : 1;
+  if (stopTime.timepoint === '1') {
+    size = 1.2;
+  }
+  let icon = stopIcon(stop);
+  if (icon === 'stop' && stopTime.timepoint === '1') {
+    icon = 'stop-timepoint';
+  }
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [Number(stop.stop_lon), Number(stop.stop_lat)] },
+    properties: {
+      key, icon: isStale ? `${icon}-stale` : icon, size, opacity: isStale ? 0.75 : 1,
+    },
+  };
+}
+
+export function stopCircleFeatures(stop, stopAlerts = []) {
+  if (stopAlerts.length === 0) {
+    return [];
+  }
+  return [circleFeature([Number(stop.stop_lon), Number(stop.stop_lat)], RADIUS_STOP_ALERT_METERS, { color: 'orange' })];
+}
 
 function StopMarker({
-  stop, stopTime = {}, stopUpdate = {}, stopAlerts = [],
+  stop, stopTime = {}, stopUpdate = {}, stopAlerts = [], isTooltip = false,
 }) {
-  const stopMarkerIconOptions = {
-    iconUrl: stopIconImage,
-    iconSize: [20, 20],
-    shadowUrl: null,
-  };
-
-  // Fade markers when time has passed
-  if (typeof stopTime.departure_time !== 'undefined' && !isStopTimeUpdateLaterThanNow(stopTime, stopUpdate)) {
-    stopMarkerIconOptions.className = 'stop-marker-stale';
-    stopMarkerIconOptions.iconSize = [16, 16];
-  }
-
-  // Make icon larger when a timing stop
-  if (stopTime.timepoint === '1') {
-    stopMarkerIconOptions.iconSize = [24, 24];
-  }
-
-  const icon = cachedIcon(stopMarkerIconOptions);
-
   const content = (
     <div style={{ minWidth: '300px', maxWidth: '500px', overflow: 'hidden' }}>
       <div className="stop-name d-flex">
@@ -81,25 +99,16 @@ function StopMarker({
     </div>
   );
 
-  // Instead of returning a fragment, return an array with explicit keys for each element
-  const baseKey = `stop-${stop.stop_code || stop.stop_gid || stop.id || 'unknown'}`;
-  return [
-    <Marker key={`${baseKey}-marker`} position={[stop.stop_lat, stop.stop_lon]} icon={icon}>
-      {!L.Browser.mobile && (
-        <Tooltip>{content}</Tooltip>
-      )}
-      <Popup>
-        {content}
-        <div className="text-center my-2"><a href={`https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${stop.stop_lat}%2C${stop.stop_lon}`} className="btn bg-secondary text-light btn-sm" target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faDirections} fixedWidth={true} /> Directions</a></div>
-      </Popup>
-    </Marker>,
-    stopTime.timepoint === '1' && (
-      <Circle key={`${baseKey}-timing-circle`} center={[stop.stop_lat, stop.stop_lon]} radius={40} pathOptions={{ color: 'purple' }}></Circle>
-    ),
-    stopAlerts.length > 0 && (
-      <Circle key={`${baseKey}-alert-circle`} center={[stop.stop_lat, stop.stop_lon]} radius={80} pathOptions={{ color: 'orange' }}></Circle>
-    )
-  ].filter(Boolean);
+  if (isTooltip) {
+    return content;
+  }
+
+  return (
+    <>
+      {content}
+      <div className="text-center my-2"><a href={`https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${stop.stop_lat}%2C${stop.stop_lon}`} className="btn bg-secondary text-light btn-sm" target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faDirections} fixedWidth={true} /> Directions</a></div>
+    </>
+  );
 }
 
 StopMarker.propTypes = {
@@ -107,6 +116,7 @@ StopMarker.propTypes = {
   stopTime: PropTypes.object,
   stopUpdate: PropTypes.object,
   stopAlerts: PropTypes.array,
+  isTooltip: PropTypes.bool,
 };
 
 export default StopMarker;

@@ -7,7 +7,7 @@ exports[`renders MapLinks 1`] = `
   >
     <a
       aria-label="About"
-      class="leaflet-control"
+      class="map-control"
       data-discover="true"
       href="/about"
     >
@@ -20,7 +20,7 @@ exports[`renders MapLinks 1`] = `
     </a>
     <a
       aria-label="Routes"
-      class="leaflet-control"
+      class="map-control"
       data-discover="true"
       href="/routes"
     >
@@ -40,7 +40,7 @@ exports[`renders MapLinks 1`] = `
     </a>
     <a
       aria-label="BCycle"
-      class="leaflet-control"
+      class="map-control"
       data-discover="true"
       href="/bcycle"
     >
@@ -60,7 +60,7 @@ exports[`renders MapLinks 1`] = `
     </a>
     <a
       aria-label="Performance"
-      class="leaflet-control"
+      class="map-control"
       data-discover="true"
       href="/performance"
     >

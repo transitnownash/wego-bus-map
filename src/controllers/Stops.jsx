@@ -13,11 +13,7 @@ const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
 const REFRESH_ALERTS_TTL = 60 * 1000;
 
 // Leave shapes on map when clicked
-const KEEP_SHAPES_ON_CLICK = {
-  click: (_e) => {
-    // noop
-  },
-};
+const KEEP_SHAPES_ON_CLICK = () => {};
 
 function Stops() {
   const [alerts, setAlerts] = useState([]);
@@ -65,7 +61,7 @@ function Stops() {
   const coloredRouteShapes = useMemo(() => routeShapes.map((s) => ({
     ...s,
     route_color: '753cbe', // default purple
-    shapeEventHandlers: KEEP_SHAPES_ON_CLICK,
+    onClick: KEEP_SHAPES_ON_CLICK,
   })), [routeShapes]);
 
   if (dataFetchError) {

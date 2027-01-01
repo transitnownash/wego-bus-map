@@ -19,6 +19,14 @@
   a {
     display: block;
   }
+  .transit-route-header-name {
+    min-width: 0;
+    a {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 td .transit-route-header {

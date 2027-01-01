@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -12,6 +11,7 @@ import LoadingScreen from '../components/LoadingScreen';
 import TransitMap from '../components/TransitMap';
 import {
   getJSON,
+  boundsOf,
   formatShapePoints,
   formatDistanceTraveled,
   getTripScheduleStatus,
@@ -59,7 +59,6 @@ function Trip() {
   const [isAgencyLoaded, setAgencyLoaded] = useState(false);
   const [isVehiclePositionLoaded, setVehiclePositionLoaded] = useState(false);
   const [isTripBlockLoaded, setTripBlockLoaded] = useState(false);
-  const [isMapRendered, setMapRendered] = useState(false);
   const [dataFetchError, setDataFetchError] = useState(false);
   const { pathname } = useLocation();
   const params = useParams();
@@ -136,13 +135,7 @@ function Trip() {
     return (<NoMatch></NoMatch>);
   }
 
-  // Set the map to center on the trip route
-  const getPolyLineBounds = L.latLngBounds(formatShapePoints(trip.shape.points));
-  const center = getPolyLineBounds.getCenter();
-  if (map.current && !isMapRendered) {
-    map.current.fitBounds(getPolyLineBounds, { padding: [50, 50] });
-    setMapRendered(true);
-  }
+  const tripBounds = boundsOf(formatShapePoints(trip.shape.points));
 
   // Get single route from routes set
   const route = routes.find((r) => r.route_gid === trip.route_gid);
@@ -323,7 +316,7 @@ function Trip() {
           <TripProgressBar trip={trip} tripUpdates={filteredTripUpdates} vehiclePosition={filteredVehicleMarkers[0]}></TripProgressBar>
         )}
 
-        <TransitMap vehicleMarkers={filteredVehicleMarkers} routes={[route]} agencies={agencies} routeShapes={[trip.shape]} routeStops={trip.stop_times} alerts={allAlerts} tripUpdates={tripUpdates} map={map} center={[center.lat, center.lng]} zoom={13}></TransitMap>
+        <TransitMap vehicleMarkers={filteredVehicleMarkers} routes={[route]} agencies={agencies} routeShapes={[trip.shape]} routeStops={trip.stop_times} alerts={allAlerts} tripUpdates={tripUpdates} map={map} bounds={tripBounds} boundsPadding={50}></TransitMap>
         <AlertList alerts={routeAlerts} routes={[route]} showHorizontal></AlertList>
         <table className="table table-sm small">
           <thead>

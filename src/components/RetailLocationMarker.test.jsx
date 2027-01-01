@@ -1,15 +1,18 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
-import RetailLocationMarker from './RetailLocationMarker';
-import { MapContainer } from 'react-leaflet';
+import { render, screen } from '@testing-library/react';
+import RetailLocationMarker, { retailLocationFeature } from './RetailLocationMarker';
 
 import retailLocations from '../fixtures/retail_locations.json';
 
+const retailLocation = retailLocations.data[0];
+
 test('renders RetailLocationMarker', () => {
-  const div = document.createElement('div');
-  const root = createRoot(div);
-  const retailLocation = retailLocations.data[0];
-  root.render(<MapContainer>
-    <RetailLocationMarker retailLocation={retailLocation} />
-  </MapContainer>);
+  render(<RetailLocationMarker retailLocation={retailLocation} />);
+  expect(screen.getByText(retailLocation.name)).toBeInTheDocument();
+});
+
+test('retailLocationFeature', () => {
+  const feature = retailLocationFeature('r', { ...retailLocation, can_buy_media: false });
+  expect(feature.geometry.coordinates).toEqual([Number(retailLocation.longitude), Number(retailLocation.latitude)]);
+  expect(feature.properties).toMatchObject({ icon: 'retail-reload-only', size: 0.75 });
 });

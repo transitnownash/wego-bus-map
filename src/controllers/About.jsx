@@ -38,7 +38,7 @@ function About() {
             Other Data
             <ul>
               <li><a href="https://gbfs.bcycle.com/bcycle_nashville/gbfs.json">Nashville BCycle</a> via <a href="https://gbfs.org/">GBFS</a></li>
-              <li><a href="https://www.arcgis.com/home/item.html?id=803be76266104be78b695c6fec137dc7">WeGo Retail Outlets</a> via ArcGIS</li>
+              <li><a href="https://data.nashville.gov/datasets/wego-quickticket-retailers">WeGo QuickTicket Retailers</a> via <a href="https://data.nashville.gov/">Nashville Open Data</a></li>
             </ul>
             Backend
             <ul>
@@ -64,12 +64,12 @@ function About() {
             </ul>
             Mapping
             <ul>
-              <li><a href="https://leafletjs.com/">Leaflet</a></li>
-              <li><a href="https://react-leaflet.js.org/">React Leaflet</a></li>
-              <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></li>
-              <li><a href="https://carto.com/attributions">CARTO</a></li>
-              <li><a href="https://github.com/hanying33/Leaflet.RotatedMarkerWithShadow">Leaflet.RotatedMarkerWithShadow</a></li>
-              <li><a href="https://github.com/hugobarragon/react-leaflet-drift-marker">react-leaflet-drift-marker</a></li>
+              <li><a href="https://maplibre.org/">MapLibre GL JS</a></li>
+              <li><a href="https://visgl.github.io/react-map-gl/">react-map-gl</a></li>
+              <li><a href="https://turfjs.org/">Turf</a></li>
+              <li><a href="https://carto.com/basemaps">CARTO</a> Positron &amp; Dark Matter vector basemaps</li>
+              <li><a href="https://protomaps.com/">Protomaps</a> basemap schema</li>
+              <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</li>
             </ul>
           </div>
         </div>

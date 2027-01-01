@@ -1,116 +1,118 @@
-import React, {
-  memo, useEffect, useMemo, useRef, useState,
-} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import ReactLeafletDriftMarker from 'react-leaflet-drift-marker';
-import VehicleMarkerPopup from './VehicleMarkerPopup';
-import '../lib/leaflet-rotated-marker';
-import busMarkerImage from '../resources/bus.svg';
-import busOfflineMarkerImage from '../resources/bus-offline.svg';
-import busMarkerImageShadow from '../resources/bus-shadow.svg?no-inline';
-import trainMarkerImage from '../resources/train.svg';
-import trainOfflineMarkerImage from '../resources/train-offline.svg';
-import trainMarkerImageShadow from '../resources/train-shadow.svg?no-inline';
+import { Layer, Source } from 'react-map-gl/maplibre';
+import { ICON_LAYOUT } from '../lib/mapLayers';
 import './VehicleMarker.scss';
-import VehicleMarkerTooltip from './VehicleMarkerTooltip';
-import { getJSON, isVehiclePositionStale } from '../util';
-import cachedIcon from '../lib/iconCache';
 
-const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
+const ANIMATION_DURATION = 1000;
 
-function VehicleMarker({
-  vehiclePositionData, route, agency, tripUpdate = {}, shapeSetter, stopSetter, alerts = [], isStale,
-}) {
-  const [trip, setTripData] = useState({});
-  const marker = useRef(null);
+export function vehicleKey(item, index) {
+  return String(item.id ?? item.vehicle.vehicle?.id ?? index);
+}
 
+export function vehicleFeature(item, key, route, isStale) {
+  const { latitude, longitude, bearing } = item.vehicle.position;
   const isOffline = route === undefined || !route.route_gid;
-
-  const iconOptions = {
-    iconUrl: isOffline ? busOfflineMarkerImage : busMarkerImage,
-    iconSize: [32, 32],
-    popupAnchor: [0, -14],
-    shadowSize: [32, 50],
-    shadowAnchor: [16, 16],
+  const kind = route?.route_type === '2' ? 'train' : 'bus';
+  const properties = {
+    key,
+    group: item.vehicle.trip ? 'vehicles' : 'vehiclesNoRoute',
+    icon: isOffline ? `${kind}-offline` : kind,
+    opacity: isStale ? 0.25 : 1.0,
   };
-
-  // Set shadow image if bearing provided
-  if (typeof vehiclePositionData.vehicle.position.bearing === 'number') {
-    iconOptions.shadowUrl = busMarkerImageShadow;
-    // Swap out images if vehicle is a train
-    if (route?.route_type === '2') {
-      iconOptions.iconUrl = isOffline ? trainOfflineMarkerImage : trainMarkerImage;
-      iconOptions.shadowUrl = trainMarkerImageShadow;
-    }
+  if (typeof bearing === 'number') {
+    properties.shadow = `${kind}-shadow`;
+    properties.bearing = bearing;
   }
-  const icon = cachedIcon(iconOptions);
-
-  // Fade stale icons a bit
-  const opacity = (isStale ?? isVehiclePositionStale(vehiclePositionData)) ? 0.25 : 1.0;
-
-  // Handle click on marker
-  const showTripDetails = function () {
-    if (!vehiclePositionData.vehicle.trip) {
-      return;
-    }
-    getJSON(`${GTFS_BASE_URL}/trips/${vehiclePositionData.vehicle.trip?.trip_id}.json`)
-      .then((trip) => {
-        // Add shape to map
-        trip.shape.route_color = route.route_color;
-        shapeSetter([trip.shape]);
-        // Add stops to map
-        stopSetter(trip.stop_times);
-        return trip;
-      })
-      .then((data) => setTripData(data));
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [longitude, latitude] },
+    properties,
   };
+}
 
-  // Stable handler so react-leaflet doesn't rebind the click listener on every render
-  const showTripDetailsRef = useRef(showTripDetails);
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
+
+function interpolate(from, to, t) {
+  return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+}
+
+// Glides vehicles from their last drawn position to the latest poll
+function useAnimatedFeatures(features) {
+  const [displayed, setDisplayed] = useState(features);
+  const displayedRef = useRef(features);
+
   useEffect(() => {
-    showTripDetailsRef.current = showTripDetails;
-  });
-  const eventHandlers = useMemo(() => ({ click: () => showTripDetailsRef.current() }), []);
+    const from = new Map(displayedRef.current.map((f) => [f.properties.key, f.geometry.coordinates]));
+    let frame;
+    let start;
+    const step = (now) => {
+      start ??= now;
+      const t = Math.min((now - start) / ANIMATION_DURATION, 1);
+      const eased = easeInOut(t);
+      const next = features.map((f) => {
+        const origin = from.get(f.properties.key);
+        if (!origin || t === 1) {
+          return f;
+        }
+        return { ...f, geometry: { type: 'Point', coordinates: interpolate(origin, f.geometry.coordinates, eased) } };
+      });
+      displayedRef.current = next;
+      setDisplayed(next);
+      if (t < 1) {
+        frame = requestAnimationFrame(step);
+      }
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [features]);
 
-  // Drift marker animates whenever the position array changes identity, so only
-  // hand it a new one when the vehicle actually moved
-  const { latitude, longitude, bearing } = vehiclePositionData.vehicle.position;
-  const position = useMemo(() => [latitude, longitude], [latitude, longitude]);
+  return displayed;
+}
 
-  // Rotate the shadow if bearing is set
-  useEffect(() => {
-    if (marker.current && typeof bearing === 'number') {
-      marker.current.setRotationShadowAngle(bearing);
-    }
-  }, [bearing]);
+// Renders the vehicle layers plus any popup or tooltip pinned to a vehicle, so they move together
+function VehicleMarker({
+  features, filter, isDark, overlays = [],
+}) {
+  const displayed = useAnimatedFeatures(features);
+  const byKey = new Map(displayed.map((f) => [f.properties.key, f.geometry.coordinates]));
 
   return (
-    <ReactLeafletDriftMarker ref={marker} duration={1000} eventHandlers={eventHandlers} position={position} icon={icon} rotationShadowAngle={vehiclePositionData.vehicle.position.bearing} opacity={opacity} zIndexOffset={100}>
-      <VehicleMarkerPopup vehiclePositionData={vehiclePositionData} route={route} agency={agency} trip={trip} tripUpdate={tripUpdate} alerts={alerts}></VehicleMarkerPopup>
-      <VehicleMarkerTooltip vehiclePositionData={vehiclePositionData} route={route} alerts={alerts}></VehicleMarkerTooltip>
-    </ReactLeafletDriftMarker>
+    <>
+      <Source id="vehicles" type="geojson" data={{ type: 'FeatureCollection', features: displayed }}>
+        <Layer
+          id="vehicle-shadows"
+          type="symbol"
+          filter={['all', ['has', 'shadow'], filter]}
+          layout={{
+            ...ICON_LAYOUT,
+            'icon-image': isDark ? ['concat', ['get', 'shadow'], '-dark'] : ['get', 'shadow'],
+            'icon-rotate': ['get', 'bearing'],
+            'icon-rotation-alignment': 'map',
+            'icon-offset': [0, 9],
+          }}
+          paint={{ 'icon-opacity': ['get', 'opacity'] }}
+        />
+        <Layer
+          id="vehicles"
+          type="symbol"
+          filter={filter}
+          layout={{ ...ICON_LAYOUT, 'icon-image': ['get', 'icon'] }}
+          paint={{ 'icon-opacity': ['get', 'opacity'] }}
+        />
+      </Source>
+      {overlays.map(({ key, render }) => byKey.has(key) && (
+        <React.Fragment key={key}>{render(byKey.get(key))}</React.Fragment>
+      ))}
+    </>
   );
 }
 
 VehicleMarker.propTypes = {
-  vehiclePositionData: PropTypes.object.isRequired,
-  route: PropTypes.object.isRequired,
-  agency: PropTypes.object.isRequired,
-  shapeSetter: PropTypes.func.isRequired,
-  stopSetter: PropTypes.func.isRequired,
-  tripUpdate: PropTypes.object,
-  alerts: PropTypes.array,
-  isStale: PropTypes.bool,
+  features: PropTypes.array.isRequired,
+  filter: PropTypes.array.isRequired,
+  isDark: PropTypes.bool,
+  overlays: PropTypes.array,
 };
 
-// Polls hand back fresh objects for every vehicle, so compare position data by value
-function arePropsEqual(prev, next) {
-  return Object.keys(next).every((key) => {
-    if (key === 'vehiclePositionData') {
-      return prev[key] === next[key] || JSON.stringify(prev[key]) === JSON.stringify(next[key]);
-    }
-    return prev[key] === next[key];
-  });
-}
-
-export default memo(VehicleMarker, arePropsEqual);
+export default VehicleMarker;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MapContainer } from 'react-leaflet';
+import { MemoryRouter } from 'react-router-dom';
 import VehicleMarkerTooltip from './VehicleMarkerTooltip';
 
 import vehiclePositionsFixture from '../fixtures/vehicle_positions.json';
@@ -14,8 +14,8 @@ test('renders VehicleMarkerTooltip', () => {
   const vehiclePositionData = vehiclePositionsFixture.find((i) => i.id === '1703');
   const agency = agenciesFixture.data[0];
   root.render(
-    <MapContainer>
+    <MemoryRouter>
       <VehicleMarkerTooltip vehiclePositionData={vehiclePositionData} route={routeFixture} trip={tripFixture} agency={agency} />
-    </MapContainer>,
+    </MemoryRouter>,
   );
 });

@@ -6,7 +6,7 @@ export const routeFrequency = [
   { name: 'Local', color: '753CBE' },
   { name: 'Connector', color: '5D5F62' },
   { name: 'Express', color: '00AAE7' },
-  { name: 'Train Shuttles', color: '001E61' },
+  { name: 'WeGo Star', color: '001E61' },
 ];
 
 function RouteLegend({ selectedColors = [], onToggle = () => {} }) {
