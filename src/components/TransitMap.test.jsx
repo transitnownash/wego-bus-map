@@ -1,14 +1,19 @@
 import React, { createRef } from 'react';
-import { createRoot } from 'react-dom/client';
-import { act } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { renderWithRouter } from '../test-utils';
 import TransitMap from './TransitMap';
 
+import vehiclePositionsFixture from '../fixtures/vehicle_positions.json';
+
 test('renders TransitMap', async () => {
-  const div = document.createElement('div');
-  const root = createRoot(div);
-  const map = createRef(null);
-  await act(async () => {
-    root.render(<TransitMap map={map} />);
-  });
-  act(() => root.unmount());
+  renderWithRouter(<TransitMap map={createRef()} />);
+  expect(await screen.findByTestId('layer-city-border')).toBeInTheDocument();
+  expect(screen.getByLabelText('Map layers')).toBeInTheDocument();
+});
+
+test('renders vehicles and exposes locate', async () => {
+  const map = createRef();
+  renderWithRouter(<TransitMap map={map} vehicleMarkers={vehiclePositionsFixture} />);
+  expect(await screen.findByTestId('source-vehicles')).toHaveAttribute('data-count', String(vehiclePositionsFixture.length));
+  expect(typeof map.current.locate).toBe('function');
 });

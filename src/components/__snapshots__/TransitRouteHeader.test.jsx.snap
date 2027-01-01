@@ -7,7 +7,7 @@ exports[`renders TransitRouteHeader 1`] = `
     style="background-color: rgb(117, 60, 190); color: rgb(255, 255, 255);"
   >
     <div
-      class="flex-grow-1 align-bottom"
+      class="transit-route-header-name flex-grow-1 align-bottom"
     >
       <a
         data-discover="true"
@@ -34,7 +34,7 @@ exports[`renders TransitRouteHeader 2`] = `
     style="background-color: rgb(117, 60, 190); color: rgb(255, 255, 255);"
   >
     <div
-      class="flex-grow-1 align-bottom"
+      class="transit-route-header-name flex-grow-1 align-bottom"
     >
       <a
         data-discover="true"
@@ -70,7 +70,7 @@ exports[`renders TransitRouteHeader with icon 1`] = `
       />
     </div>
     <div
-      class="flex-grow-1 align-bottom"
+      class="transit-route-header-name flex-grow-1 align-bottom"
     >
       <a
         data-discover="true"

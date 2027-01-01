@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import L from 'leaflet';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowsRotate,
@@ -8,25 +7,23 @@ import {
   faStore, faCreditCard,
   faConciergeBell,
 } from '@fortawesome/free-solid-svg-icons';
-import {
-  Marker, Popup, Tooltip,
-} from 'react-leaflet';
-import retailLocationFullServiceIcon from '../resources/retail-full-service.svg';
-import retailLocationReloadOnlyIcon from '../resources/retail-reload-only.svg';
-import cachedIcon from '../lib/iconCache';
+
+export function retailLocationFeature(key, retailLocation) {
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [Number(retailLocation.longitude), Number(retailLocation.latitude)] },
+    properties: {
+      key,
+      icon: retailLocation.can_buy_media ? 'retail-full-service' : 'retail-reload-only',
+      size: retailLocation.can_buy_media ? 1 : 0.75,
+    },
+  };
+}
 
 function RetailLocationMarker({
-  retailLocation = {},
+  retailLocation = {}, isTooltip = false,
 }) {
-  const retailLocationMarkerOptions = {
-    iconUrl: retailLocation.can_buy_media ? retailLocationFullServiceIcon : retailLocationReloadOnlyIcon,
-    iconSize: retailLocation.can_buy_media ? [20, 20] : [15, 15],
-    shadowUrl: null,
-  };
-
   const headerColor = retailLocation.can_buy_media ? 'purple' : '#444444';
-
-  const icon = cachedIcon(retailLocationMarkerOptions);
 
   const content = (
     <div style={{ minWidth: '300px', maxWidth: '500px', overflow: 'hidden' }}>
@@ -60,23 +57,21 @@ function RetailLocationMarker({
     </div>
   );
 
+  if (isTooltip) {
+    return content;
+  }
+
   return (
     <>
-      <Marker position={[retailLocation.latitude, retailLocation.longitude]} icon={icon}>
-        {!L.Browser.mobile && (
-          <Tooltip>{content}</Tooltip>
-        )}
-        <Popup>
-          {content}
-          <div className="text-center my-2"><a href={`https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${retailLocation.latitude}%2C${retailLocation.longitude}`} className="btn bg-secondary text-light btn-sm" target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faDirections} fixedWidth={true} /> Directions</a></div>
-        </Popup>
-      </Marker>
+      {content}
+      <div className="text-center my-2"><a href={`https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${retailLocation.latitude}%2C${retailLocation.longitude}`} className="btn bg-secondary text-light btn-sm" target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faDirections} fixedWidth={true} /> Directions</a></div>
     </>
   );
 }
 
 RetailLocationMarker.propTypes = {
   retailLocation: PropTypes.object.isRequired,
+  isTooltip: PropTypes.bool,
 };
 
 export default RetailLocationMarker;

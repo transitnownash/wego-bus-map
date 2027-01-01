@@ -11,7 +11,7 @@ function MapLinks() {
     <div className="map-links">
       {NAV_LINKS.map(({ to, label, icon }) => (
         <OverlayTrigger key={to} placement='left' overlay={<Tooltip>{label}</Tooltip>}>
-          <Link to={to} className="leaflet-control" aria-label={label}>
+          <Link to={to} className="map-control" aria-label={label}>
             {to === '/about'
               ? <img src={transitNowIcon} height="35" width="35" alt="Transit Now" />
               : <FontAwesomeIcon icon={icon} fixedWidth={true} size={'2x'} />}

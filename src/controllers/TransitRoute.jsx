@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import L from 'leaflet';
 import { useParams } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 import dayjs from 'dayjs';
@@ -9,7 +8,7 @@ import LoadingScreen from '../components/LoadingScreen';
 import TransitMap from '../components/TransitMap';
 import TripTable from '../components/TripTable';
 import Footer from '../components/Footer';
-import { getJSON, formatShapePoints } from '../util';
+import { boundsOf, getJSON, formatShapePoints } from '../util';
 import AlertList from '../components/AlertList';
 import DataFetchError from '../components/DataFetchError';
 import TransitRouteHeader from '../components/TransitRouteHeader';
@@ -23,11 +22,7 @@ const REFRESH_ALERTS_TTL = 120 * 1000;
 const REFRESH_TRIP_UPDATES_TTL = 120 * 1000;
 
 // Leave shapes on map when clicked
-const KEEP_SHAPES_ON_CLICK = {
-  click: (_e) => {
-    // noop
-  },
-};
+const KEEP_SHAPES_ON_CLICK = () => {};
 
 function TransitRoute() {
   const [route, setRoute] = useState({});
@@ -50,7 +45,6 @@ function TransitRoute() {
   const [cookies, setCookie] = useCookies(['gtfs-schedule-date']);
   const [scheduleDate, setScheduleDate] = useState(cookies['gtfs-schedule-date'] || dayjs().format('YYYY-MM-DD'));
   const [isLoadingTripDate, setIsLoadingTripDate] = useState(false);
-  const [isMapCentered, setIsMapCentered] = useState(false);
   const params = useParams();
   const map = useRef(null);
   const performance = usePerformance();
@@ -117,21 +111,14 @@ function TransitRoute() {
   const coloredRouteShapes = useMemo(() => routeShapes.map((s) => ({
     ...s,
     route_color: route.route_color,
-    shapeEventHandlers: KEEP_SHAPES_ON_CLICK,
+    onClick: KEEP_SHAPES_ON_CLICK,
   })), [routeShapes, route.route_color]);
 
   // Bounds of every point on the route, for centering the map
   const routeBounds = useMemo(() => {
     const allPoints = routeShapes.flatMap((item) => item.points);
-    return allPoints.length > 0 ? L.latLngBounds(formatShapePoints(allPoints)) : null;
+    return boundsOf(formatShapePoints(allPoints));
   }, [routeShapes]);
-
-  useEffect(() => {
-    if (map.current && routeBounds && !isMapCentered) {
-      map.current.fitBounds(routeBounds, { padding: [25, 25] });
-      setIsMapCentered(true);
-    }
-  }, [routeBounds, isMapCentered]);
 
   if (dataFetchError) {
     return (<DataFetchError error={dataFetchError}></DataFetchError>);
@@ -194,14 +181,12 @@ function TransitRoute() {
   const mapStops = [];
   routeStops.map((s) => mapStops.push({ id: s.id, stop: s }));
 
-  const center = routeBounds.getCenter();
-
   return (
     <div>
       <TitleBar />
       <div className="container transit-route">
         <TransitRouteHeader route={route} alerts={routeAlerts} showRouteType={true} />
-        <TransitMap vehicleMarkers={filteredVehiclePositions} routes={[route]} agencies={agencies} routeShapes={coloredRouteShapes} routeStops={mapStops} alerts={routeAlerts} tripUpdates={tripUpdates} map={map} center={[center.lat, center.lng]}></TransitMap>
+        <TransitMap vehicleMarkers={filteredVehiclePositions} routes={[route]} agencies={agencies} routeShapes={coloredRouteShapes} routeStops={mapStops} alerts={routeAlerts} tripUpdates={tripUpdates} map={map} bounds={routeBounds}></TransitMap>
         <AlertList alerts={routeAlerts} routes={[route]} showHorizontal></AlertList>
         {performanceSummary}
         <TripTable route={route} routeTrips={routeTrips} tripUpdates={tripUpdates} scheduleDate={scheduleDate} handleDateFieldChange={handleDateFieldChange} isLoadingTripDate={isLoadingTripDate}></TripTable>

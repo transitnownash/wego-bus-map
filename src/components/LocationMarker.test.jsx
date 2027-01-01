@@ -1,12 +1,14 @@
 import React from 'react';
-import { render } from '@testing-library/react';
-import { MapContainer } from 'react-leaflet';
-import LocationMarker from './LocationMarker';
+import { render, screen } from '@testing-library/react';
+import LocationMarker, { locationCircleFeatures } from './LocationMarker';
 
 test('renders LocationMarker', () => {
-  render(
-    <MapContainer center={[36.1627, -86.7816]} zoom={13}>
-      <LocationMarker />
-    </MapContainer>,
-  );
+  render(<LocationMarker accuracy={12.34} />);
+  expect(screen.getByText(/Accuracy: 12.3 meters/)).toBeInTheDocument();
+});
+
+test('locationCircleFeatures', () => {
+  const [accuracy, search] = locationCircleFeatures({ latitude: 36.16, longitude: -86.78, accuracy: 20 });
+  expect(accuracy.properties.fill).toBe(true);
+  expect(search.properties.dashed).toBe(true);
 });

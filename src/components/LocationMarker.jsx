@@ -1,65 +1,37 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Marker, Popup, Circle, useMapEvents,
-} from 'react-leaflet';
-import userLocationIcon from '../resources/user-location.svg';
+import PropTypes from 'prop-types';
 import { getJSON } from '../util';
-import StopMarker from './StopMarker';
-import cachedIcon from '../lib/iconCache';
+import { circleFeature } from '../lib/mapLayers';
 
 const GTFS_BASE_URL = import.meta.env.VITE_GTFS_BASE_URL;
-const SEARCH_DISTANCE_IN_METERS = 1609;
+export const SEARCH_DISTANCE_IN_METERS = 1609;
 
-function LocationMarker() {
-  const [position, setPosition] = useState(null);
-  const [accuracy, setAccuracy] = useState(null);
+export function useNearbyStops(position) {
   const [stops, setStops] = useState([]);
-
   useEffect(() => {
     if (position === null) {
       return;
     }
-    getJSON(`${GTFS_BASE_URL}/stops/near/${position.lat.toFixed(4)},${position.lng.toFixed(4)}/${SEARCH_DISTANCE_IN_METERS}.json`)
+    getJSON(`${GTFS_BASE_URL}/stops/near/${position.latitude.toFixed(4)},${position.longitude.toFixed(4)}/${SEARCH_DISTANCE_IN_METERS}.json`)
       .then((s) => setStops(s.data));
   }, [position]);
-
-  const icon = cachedIcon({
-    iconUrl: userLocationIcon,
-    iconSize: [32, 32],
-    popupAnchor: [0, -14],
-    shadowUrl: null,
-  });
-
-  const map = useMapEvents({
-    locationfound(e) {
-      if (!map.options.maxBounds.contains(e.latlng)) {
-        window.alert('Your location is outside of the bounds of this map.');
-        return;
-      }
-      setPosition(e.latlng);
-      setAccuracy(e.accuracy);
-      map.flyTo(e.latlng, 14);
-    },
-    locationerror(e) {
-      console.error(e);
-      window.alert(`Unable to find your location. (${e.message})`);
-    },
-  });
-
-  return position === null ? null : (
-    <>
-      <Marker position={position} icon={icon}>
-        <Popup><strong>Your location.</strong><br />Accuracy: {accuracy.toFixed(1)} meters</Popup>
-      </Marker>
-      {stops.map((item) => (
-          <StopMarker key={item.id} stop={item} />
-      ))}
-      <Circle center={position} radius={accuracy}></Circle>
-      <Circle center={position} radius={SEARCH_DISTANCE_IN_METERS} pathOptions={{
-        fill: false, color: '#666', weight: '3', dashArray: '20, 20', dashOffset: '20',
-      }}></Circle>
-    </>
-  );
+  return stops;
 }
+
+export function locationCircleFeatures(position) {
+  const center = [position.longitude, position.latitude];
+  return [
+    circleFeature(center, position.accuracy, { color: '#3388ff', fill: true }),
+    circleFeature(center, SEARCH_DISTANCE_IN_METERS, { color: '#666', dashed: true }),
+  ];
+}
+
+function LocationMarker({ accuracy }) {
+  return (<><strong>Your location.</strong><br />Accuracy: {accuracy.toFixed(1)} meters</>);
+}
+
+LocationMarker.propTypes = {
+  accuracy: PropTypes.number.isRequired,
+};
 
 export default LocationMarker;

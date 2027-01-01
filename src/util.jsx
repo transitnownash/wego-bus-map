@@ -194,9 +194,23 @@ export function renderSpeed(speed) {
   );
 }
 
-// Format shape points for Polyline
+// Format shape points as GeoJSON [lon, lat] coordinates
 export function formatShapePoints(points) {
-  return (points.map((p, _i) => [p.lat, p.lon]));
+  return (points.map((p, _i) => [Number(p.lon), Number(p.lat)]));
+}
+
+// [[west, south], [east, north]] around [lon, lat] coordinates
+export function boundsOf(coordinates) {
+  if (coordinates.length === 0) {
+    return undefined;
+  }
+  const lons = coordinates.map((c) => c[0]);
+  const lats = coordinates.map((c) => c[1]);
+  return [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
+}
+
+export function canHover() {
+  return window.matchMedia ? window.matchMedia('(hover: hover)').matches : true;
 }
 
 // Before this hour, a GTFS time may belong to the previous service day (trips that run past midnight)

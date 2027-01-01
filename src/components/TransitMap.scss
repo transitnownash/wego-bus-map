@@ -1,4 +1,5 @@
-.leaflet-container {
+.transit-map {
+  position: relative;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   font-size: 10pt;
   height: 450px;
@@ -25,6 +26,28 @@
   z-index: 999;
 }
 
+.map-layers-control {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 500;
+}
+
+.map-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  background-clip: padding-box;
+  &::after {
+    display: none;
+  }
+}
+
 .map-top-right-container {
   position: absolute;
   top: 4rem;
@@ -44,9 +67,16 @@
   }
 }
 
+// Tooltips are inserted below the fold before being positioned; on full-screen maps that
+// briefly flashes a scrollbar, which resizes the map
+body:has(.main, .stops) {
+  overflow: hidden;
+}
+
 .main, .stops {
-  .leaflet-container {
+  .transit-map {
     height: 100vh;
+    height: 100dvh;
     margin: 0;
   }
   .map-bottom-left-container {
@@ -54,26 +84,54 @@
   }
 }
 
-:root {
-  --dark-map-tiles-filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
-  --dark-marker-shadow-filter: invert(1);
-  --dark-location-marker-filter: invert(1);
+.maplibregl-popup-content {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-radius: 12px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+  padding: 13px 20px 13px 13px;
+  font-size: 10pt;
 }
 
-@media (prefers-color-scheme: dark) {
-  .map-tiles {
-      filter:var(--dark-map-tiles-filter, none);
+.maplibregl-popup-close-button {
+  color: var(--bs-secondary-color);
+  font-size: 1.25rem;
+  padding: 0 6px;
+}
+
+.map-tooltip {
+  pointer-events: none;
+  .maplibregl-popup-content {
+    border-radius: 4px;
+    padding: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   }
-  img[src*="bus-shadow"], img[src*="train-shadow"] {
-    filter:var(--dark-marker-shadow-filter, none);
+  .maplibregl-popup-content:has(.transit-route-header) {
+    padding: 0;
+    border-radius: 10px;
   }
-  img[src*="user-location"] {
-    filter:var(--dark-location-marker-filter);
+  &:has(.transit-route-header) .maplibregl-popup-tip {
+    display: none;
   }
-  .leaflet-tooltip,
-  .leaflet-popup-content-wrapper,
-  .leaflet-popup-tip {
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
+  .transit-route-header {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
   }
+}
+
+@each $side, $anchors in (top: (top, top-left, top-right), bottom: (bottom, bottom-left, bottom-right), left: (left), right: (right)) {
+  @each $anchor in $anchors {
+    .maplibregl-popup-anchor-#{$anchor} .maplibregl-popup-tip {
+      @if $side == top { border-bottom-color: var(--bs-body-bg); }
+      @if $side == bottom { border-top-color: var(--bs-body-bg); }
+      @if $side == left { border-right-color: var(--bs-body-bg); }
+      @if $side == right { border-left-color: var(--bs-body-bg); }
+    }
+  }
+}
+
+.maplibregl-ctrl-attrib {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
 }

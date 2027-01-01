@@ -1,32 +1,29 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import L from 'leaflet';
-import { Marker, Popup, Tooltip } from 'react-leaflet';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBicycle, faClock, faExclamationTriangle, faMapMarkedAlt, faMobile,
 } from '@fortawesome/free-solid-svg-icons';
 import { renderUnixTimestamp } from '../util';
-import bCycleIconImage from '../resources/bcycle.svg';
 import './BCycleMarker.scss';
-import cachedIcon from '../lib/iconCache';
 
-const BCYCLE_ICON_OPTIONS = {
-  iconUrl: bCycleIconImage,
-  iconSize: [24, 24],
-  shadowUrl: null,
-};
+// Ignore if stations doesn't have status, or if it isn't "installed"
+export function isStationInstalled(station) {
+  return typeof station.status !== 'undefined' && Boolean(station.status.is_installed);
+}
 
-function BCycleMarker({ station }) {
-  // Ignore if stations doesn't have status, or if it isn't "installed"
-  if (typeof station.status === 'undefined' || !station.status.is_installed) {
-    return;
-  }
+export function bCycleFeature(station) {
+  const isLimited = !station.status.is_renting || !station.status.is_returning;
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [station.lon, station.lat] },
+    properties: { key: station.station_id, opacity: isLimited ? 0.3 : 1.0 },
+  };
+}
 
+function BCycleMarker({ station, isTooltip = false }) {
   let warning = '';
-  let opacity = 1.0;
   if (!station.status.is_renting || !station.status.is_returning) {
-    opacity = 0.3;
     warning = (
       <div className="p-2 mb-2 bg-warning text-bg-warning text-center">
         {!station.status.is_renting && (
@@ -38,8 +35,6 @@ function BCycleMarker({ station }) {
       </div>
     );
   }
-
-  const bCycleIcon = cachedIcon(BCYCLE_ICON_OPTIONS);
 
   // Shared between popup and tooltip
   function renderStationHeader() {
@@ -65,41 +60,41 @@ function BCycleMarker({ station }) {
     );
   }
 
+  if (isTooltip) {
+    return (
+      <div style={{ width: '300px' }}>
+        {renderStationHeader()}
+      </div>
+    );
+  }
+
   return (
-    <Marker icon={bCycleIcon} position={[station.lat, station.lon]} opacity={opacity}>
-      {L.Browser.mobile === false
-        && <Tooltip>
-          <div style={{ width: '300px' }}>
-            {renderStationHeader()}
-          </div>
-        </Tooltip>
-      }
-      <Popup>
-        <div style={{ width: '300px' }} className="bcycle-marker">
-          {renderStationHeader()}
-          <hr />
-          <dl className="row">
-            <dt className="col-5"><FontAwesomeIcon icon={faMapMarkedAlt} fixedWidth={true}></FontAwesomeIcon> Address</dt>
-            <dd className="col-7"><a href={`https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${station.lat}%2C${station.lon}`} rel='noreferrer' target="_blank">{station.address}</a></dd>
-            <dt className="col-5"><FontAwesomeIcon icon={faMobile} fixedWidth={true}></FontAwesomeIcon> Rental Link</dt>
-            <dd className="col-7">
-              <div className="btn-group" role="group">
-                <a href={station.rental_uris.ios} className="btn btn-sm btn-outline-secondary" target={'_blank'} rel={'noreferrer'}>iOS</a>
-                <a href={station.rental_uris.android} className="btn btn-sm btn-outline-secondary" target={'_blank'} rel={'noreferrer'}>Android</a>
-              </div>
-            </dd>
-            <dt className="col-5"><FontAwesomeIcon icon={faClock} fixedWidth={true}></FontAwesomeIcon> Updated</dt>
-            <dd className="col-7">{renderUnixTimestamp(station.status.last_reported)}</dd>
-          </dl>
-        </div>
-        <div className="text-end"><a href="https://nashville.bcycle.com" className="text-muted" target={'_blank'} rel={'noreferrer'}>BCycle Nashville</a></div>
-      </Popup>
-    </Marker>
+    <>
+      <div style={{ width: '300px' }} className="bcycle-marker">
+        {renderStationHeader()}
+        <hr />
+        <dl className="row">
+          <dt className="col-5"><FontAwesomeIcon icon={faMapMarkedAlt} fixedWidth={true}></FontAwesomeIcon> Address</dt>
+          <dd className="col-7"><a href={`https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${station.lat}%2C${station.lon}`} rel='noreferrer' target="_blank">{station.address}</a></dd>
+          <dt className="col-5"><FontAwesomeIcon icon={faMobile} fixedWidth={true}></FontAwesomeIcon> Rental Link</dt>
+          <dd className="col-7">
+            <div className="btn-group" role="group">
+              <a href={station.rental_uris.ios} className="btn btn-sm btn-outline-secondary" target={'_blank'} rel={'noreferrer'}>iOS</a>
+              <a href={station.rental_uris.android} className="btn btn-sm btn-outline-secondary" target={'_blank'} rel={'noreferrer'}>Android</a>
+            </div>
+          </dd>
+          <dt className="col-5"><FontAwesomeIcon icon={faClock} fixedWidth={true}></FontAwesomeIcon> Updated</dt>
+          <dd className="col-7">{renderUnixTimestamp(station.status.last_reported)}</dd>
+        </dl>
+      </div>
+      <div className="text-end"><a href="https://nashville.bcycle.com" className="text-muted" target={'_blank'} rel={'noreferrer'}>BCycle Nashville</a></div>
+    </>
   );
 }
 
 BCycleMarker.propTypes = {
   station: PropTypes.object.isRequired,
+  isTooltip: PropTypes.bool,
 };
 
 export default BCycleMarker;

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import L from 'leaflet';
 import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -7,7 +6,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import TransitMap from '../components/TransitMap';
 import LoadingScreen from '../components/LoadingScreen';
-import { getJSON, renderUnixTimestamp } from '../util';
+import { boundsOf, getJSON, renderUnixTimestamp } from '../util';
 import DataFetchError from '../components/DataFetchError';
 import TitleBar from '../components/TitleBar';
 import Footer from '../components/Footer';
@@ -42,7 +41,6 @@ function BCycle() {
   const [isBCycleStationsStatusLoaded, setBCycleStationsStatusLoaded] = useState(false);
   const [bCycleRegions, setBCycleRegions] = useState([]);
   const [isBCycleRegionsLoaded, setBCycleRegionsLoaded] = useState(false);
-  const [isMapRendered, setMapRendered] = useState(false);
   const [dataFetchError, setDataFetchError] = useState(false);
   const map = useRef(null);
 
@@ -128,22 +126,13 @@ function BCycle() {
     initialValue,
   );
 
-  // Set the map to center on the available stations
-  const allPoints = [];
-  stationsWithStatus.map((s) => allPoints.push([s.lat, s.lon]));
-  const getStationBounds = L.latLngBounds(allPoints);
-  const center = getStationBounds.getCenter();
-
-  if (map.current && !isMapRendered) {
-    map.current.fitBounds(getStationBounds, { padding: [25, 25] });
-    setMapRendered(true);
-  }
+  const stationBounds = boundsOf(stationsWithStatus.map((s) => [s.lon, s.lat]));
 
   return (
     <div>
       <TitleBar />
       <div className="container">
-        <TransitMap map={map} bCycleStations={stationsWithStatus} center={center}></TransitMap>
+        <TransitMap map={map} bCycleStations={stationsWithStatus} bounds={stationBounds}></TransitMap>
         <div className="row my-5">
           <div className="col-sm-3 text-center">
             <div>

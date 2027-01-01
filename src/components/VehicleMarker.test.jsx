@@ -1,43 +1,33 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import { render } from '@testing-library/react';
-import { MapContainer, Marker } from 'react-leaflet';
-import { vi } from 'vitest';
-import VehicleMarker from './VehicleMarker';
+import { render, screen } from '@testing-library/react';
+import VehicleMarker, { vehicleFeature, vehicleKey } from './VehicleMarker';
 
 import vehiclePositionsFixture from '../fixtures/vehicle_positions.json';
-import tripFixture from '../fixtures/trips-270708.json';
-import agenciesFixture from '../fixtures/agencies.json';
 import routeFixture from '../fixtures/routes-4.json';
 
-vi.mock('react-leaflet-drift-marker', () => ({
-  default: (() => {
-    const MockDriftMarker = React.forwardRef(function MockDriftMarkerComponent({ children, ...props }, ref) {
-      return (
-        <Marker ref={ref} {...props}>
-          {children}
-        </Marker>
-      );
-    });
-    MockDriftMarker.displayName = 'MockDriftMarker';
-    MockDriftMarker.propTypes = {
-      children: PropTypes.node,
-    };
-    MockDriftMarker.defaultProps = {
-      children: null,
-    };
-    return MockDriftMarker;
-  })(),
-}));
+const vehiclePositionData = vehiclePositionsFixture.find((i) => i.id === '1703');
 
-test('renders VehicleMarker', () => {
-  const vehiclePositionData = vehiclePositionsFixture.find((i) => i.id === '1703');
-  const agency = agenciesFixture.data[0];
-  const stopSetterFunc = () => console.log('Stops set!');
-  const shapeSetterFunc = () => console.log('Shape set!');
-  render(
-    <MapContainer>
-      <VehicleMarker vehiclePositionData={vehiclePositionData} route={routeFixture} trip={tripFixture} agency={agency} stopSetter={stopSetterFunc} shapeSetter={shapeSetterFunc}/>
-    </MapContainer>,
-  );
+test('vehicleFeature', () => {
+  const feature = vehicleFeature(vehiclePositionData, '1703', routeFixture, false);
+  const { latitude, longitude, bearing } = vehiclePositionData.vehicle.position;
+  expect(feature.geometry.coordinates).toEqual([longitude, latitude]);
+  expect(feature.properties).toMatchObject({
+    key: '1703', group: 'vehicles', icon: 'bus', opacity: 1, shadow: 'bus-shadow', bearing,
+  });
+});
+
+test('vehicleFeature marks offline, stale and train vehicles', () => {
+  expect(vehicleFeature(vehiclePositionData, 'k', {}, true).properties).toMatchObject({ icon: 'bus-offline', opacity: 0.25 });
+  expect(vehicleFeature(vehiclePositionData, 'k', { ...routeFixture, route_type: '2' }, false).properties.icon).toBe('train');
+});
+
+test('vehicleKey falls back to index', () => {
+  expect(vehicleKey({ vehicle: {} }, 3)).toBe('3');
+});
+
+test('renders VehicleMarker with overlays', () => {
+  const feature = vehicleFeature(vehiclePositionData, '1703', routeFixture, false);
+  render(<VehicleMarker features={[feature]} filter={['literal', true]} overlays={[{ key: '1703', render: () => <span>popup</span> }]} />);
+  expect(screen.getByTestId('source-vehicles')).toHaveAttribute('data-count', '1');
+  expect(screen.getByText('popup')).toBeInTheDocument();
 });

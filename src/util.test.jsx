@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import {
-  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot, formatSignedDelay,
+  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, boundsOf, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot, formatSignedDelay,
 } from './util';
 import agenciesFixture from './fixtures/agencies.json';
 
@@ -187,9 +187,14 @@ test('formatShapePoints', () => {
     { lat: 12, lon: 13 },
   ];
   expect(formatShapePoints(points)).toEqual([
-    [10, 11],
-    [12, 13],
+    [11, 10],
+    [13, 12],
   ]);
+});
+
+test('boundsOf', () => {
+  expect(boundsOf([])).toBeUndefined();
+  expect(boundsOf([[-86.8, 36.2], [-86.7, 36.1], [-86.9, 36.0]])).toEqual([[-86.9, 36.0], [-86.7, 36.2]]);
 });
 
 test('isStopTimeUpdateLaterThanNow', () => {
