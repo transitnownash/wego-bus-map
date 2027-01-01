@@ -9,7 +9,7 @@ Object.defineProperty(window, 'scrollTo', {
 // WebGL isn't available in jsdom, so stand in for the map with plain elements
 vi.mock('react-map-gl/maplibre', async () => {
   const { createElement, forwardRef, useEffect, useImperativeHandle } = await import('react');
-  const fakeMap = { on: () => {}, setMissingStyleImageResolver: () => {}, touchZoomRotate: { disableRotation: () => {} } };
+  const fakeMap = { on: () => {}, once: () => {}, setMissingStyleImageResolver: () => {}, touchZoomRotate: { disableRotation: () => {} } };
   const MapGL = forwardRef(function MockMap({ children, onLoad }, ref) {
     useImperativeHandle(ref, () => ({ flyTo: () => {}, getMap: () => fakeMap }));
     useEffect(() => {

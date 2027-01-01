@@ -40,7 +40,7 @@ const STYLE_URLS = {
   dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
 };
 
-const ATTRIBUTION = { compact: true, customAttribution: '<a href="http://www.wegotransit.com" target="blank">WeGo</a>' };
+const ATTRIBUTION = { customAttribution: '<a href="http://www.wegotransit.com" target="blank">WeGo</a>' };
 
 // [[west, south], [east, north]]
 const REGION_MAX_BOUNDS = [[-87.579122, 35.486335], [-86.097066, 36.725005]];
@@ -271,6 +271,10 @@ function TransitMap({
     instance.touchZoomRotate.disableRotation();
     instance.setMissingStyleImageResolver(async (id) => addMapImage(instance, await loadMapImages(), id));
     instance.on('styledata', () => enforceLayerOrder(instance));
+    // Narrow maps get a compact attribution that starts expanded over the bottom controls
+    instance.once('idle', () => {
+      instance.getContainer().querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+    });
     setMapLoaded(true);
   }, []);
 

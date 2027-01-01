@@ -131,6 +131,11 @@ body:has(.main, .stops) {
   }
 }
 
+// Above .map-bottom-left-container so the expanded attribution isn't hidden behind it
+.maplibregl-ctrl-bottom-right {
+  z-index: 1000;
+}
+
 .maplibregl-ctrl-attrib {
   background-color: var(--bs-body-bg);
   color: var(--bs-body-color);
