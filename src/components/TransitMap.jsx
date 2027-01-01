@@ -90,10 +90,15 @@ const CIRCLE_FILL_PAINT = { 'fill-color': ['get', 'color'], 'fill-opacity': 0.2 
 const CIRCLE_LINE_PAINT = { 'line-color': ['get', 'color'], 'line-width': 3 };
 
 function transformRequest(url) {
-  if (CARTO_API_KEY && url.includes('cartocdn.com')) {
-    return { url: `${url}${url.includes('?') ? '&' : '?'}key=${CARTO_API_KEY}` };
+  if (!CARTO_API_KEY) {
+    return undefined;
   }
-  return undefined;
+  const parsed = new URL(url, window.location.href);
+  if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.cartocdn.com')) {
+    return undefined;
+  }
+  parsed.searchParams.set('key', CARTO_API_KEY);
+  return { url: parsed.toString() };
 }
 
 function isWithinRegion(longitude, latitude) {
