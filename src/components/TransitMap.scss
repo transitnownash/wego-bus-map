@@ -136,7 +136,12 @@ body:has(.main, .stops) {
   z-index: 1000;
 }
 
-.maplibregl-ctrl-attrib {
+.maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib.maplibregl-compact {
   background-color: var(--bs-body-bg);
   color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
