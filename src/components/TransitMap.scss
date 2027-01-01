@@ -93,6 +93,10 @@ body:has(.main, .stops) {
   font-size: 10pt;
 }
 
+.map-popup {
+  z-index: 600;
+}
+
 .maplibregl-popup-close-button {
   color: var(--bs-secondary-color);
   font-size: 1.25rem;

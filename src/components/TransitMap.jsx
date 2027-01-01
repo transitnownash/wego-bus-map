@@ -88,6 +88,10 @@ const STOP_LAYOUT = {
 const STOP_PAINT = { 'icon-opacity': ['get', 'opacity'] };
 const CIRCLE_FILL_PAINT = { 'fill-color': ['get', 'color'], 'fill-opacity': 0.2 };
 const CIRCLE_LINE_PAINT = { 'line-color': ['get', 'color'], 'line-width': 3 };
+// Bottom clears the bottom-left buttons
+const POPUP_PAN_PADDING = {
+  top: 10, right: 10, bottom: 80, left: 10,
+};
 
 function transformRequest(url) {
   if (!CARTO_API_KEY) {
@@ -104,6 +108,24 @@ function transformRequest(url) {
 function isWithinRegion(longitude, latitude) {
   const [[west, south], [east, north]] = REGION_MAX_BOUNDS;
   return longitude >= west && longitude <= east && latitude >= south && latitude <= north;
+}
+
+// MapLibre popups don't auto-pan like Leaflet's did, so nudge the map until the popup fits
+function panToPopup(map, popup) {
+  const bounds = map.getContainer().getBoundingClientRect();
+  const rect = popup.getBoundingClientRect();
+  const overflow = (start, end, min, max, padStart, padEnd) => {
+    if (start - padStart < min) {
+      return start - padStart - min;
+    }
+    return end + padEnd > max ? Math.min(end + padEnd - max, start - padStart - min) : 0;
+  };
+  const p = POPUP_PAN_PADDING;
+  const dx = overflow(rect.left, rect.right, bounds.left, bounds.right, p.left, p.right);
+  const dy = overflow(rect.top, rect.bottom, bounds.top, bounds.bottom, p.top, p.bottom);
+  if (dx || dy) {
+    map.panBy([dx, dy]);
+  }
 }
 
 function visibility(isVisible) {
@@ -319,6 +341,27 @@ function TransitMap({
       });
   };
 
+  useEffect(() => {
+    if (!selected) {
+      return undefined;
+    }
+    // Watch for size changes too, since vehicle popups grow once their trip loads
+    let observer;
+    const frame = requestAnimationFrame(() => {
+      const map = mapRef.current;
+      const popup = map?.getContainer().querySelector('.maplibregl-popup.map-popup');
+      if (!popup || typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      observer = new ResizeObserver(() => panToPopup(map, popup));
+      observer.observe(popup);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [selected]);
+
   const onClick = (e) => {
     const feature = e.features?.[0];
     if (!feature) {
@@ -416,6 +459,7 @@ function TransitMap({
   const popupProps = (overlay) => ({
     key: `popup-${overlay.type}-${overlay.key}`,
     offset: overlay.type === 'vehicle' ? 14 : 10,
+    anchor: 'bottom',
     maxWidth: 'none',
     closeOnClick: false,
     focusAfterOpen: false,
