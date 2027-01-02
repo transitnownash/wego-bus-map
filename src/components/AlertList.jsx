@@ -3,6 +3,7 @@ import { Form } from 'react-bootstrap';
 import PropTypes from 'prop-types';
 import AlertItem from './AlertItem';
 import dayjs from 'dayjs';
+import { getAlertRouteTypes, isSystemWideAlert } from '../util';
 
 function AlertList({ alerts = [], routes = [], showHorizontal = false }) {
   const [hideFuture, setHideFuture] = useState(false);
@@ -15,11 +16,22 @@ function AlertList({ alerts = [], routes = [], showHorizontal = false }) {
     return dayjs().isBefore(dayjs.unix(item.alert.active_period[0].start));
   });
 
-  alerts = alerts.sort((a, b) => {
-    if (a.alert.informed_entity[0].route_id === b.alert.informed_entity[0].route_id) {
-      return a.id > b.id;
+  // System-wide alerts first, then route-type-wide, then by route number
+  const sortKey = (item) => {
+    if (isSystemWideAlert(item.alert)) {
+      return -2;
     }
-    return parseInt(a.alert.informed_entity[0].route_id, 10) - parseInt(b.alert.informed_entity[0].route_id, 10);
+    if (getAlertRouteTypes(item.alert).length > 0) {
+      return -1;
+    }
+    return parseInt(item.alert.informed_entity[0]?.route_id, 10) || Infinity;
+  };
+  alerts = [...alerts].sort((a, b) => {
+    const diff = sortKey(a) - sortKey(b);
+    if (diff === 0 || Number.isNaN(diff)) {
+      return String(a.id).localeCompare(String(b.id));
+    }
+    return diff;
   });
 
   if (hideFuture) {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import {
-  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, boundsOf, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot, formatSignedDelay,
+  renderBearing, formatDistanceTraveled, renderSpeed, renderUnixTimestamp, getJSON, formatShapePoints, boundsOf, isStopTimeUpdateLaterThanNow, formatStopTimeUpdate, isTimeRangeIncludesNow, isTimeLaterThanNow, getTripScheduleStatus, getStopScheduleStatus, getIsRealtimeDataAvailable, parseGtfsTime, projectStopTimeUpdates, getShapeDistanceTraveled, resetRealtimeStatusForTests, REALTIME_DATA_STATUS_CHANGE_EVENT, isLikelyBot, formatSignedDelay, isSystemWideAlert, getAlertRouteTypes, alertAppliesToRoute,
 } from './util';
 import agenciesFixture from './fixtures/agencies.json';
 
@@ -428,4 +428,27 @@ test('formatSignedDelay', () => {
   expect(formatSignedDelay(-60)).toBe('\u22121 min');
   expect(formatSignedDelay(7065)).toBe('+1 hr 58 min');
   expect(formatSignedDelay(-7200)).toBe('\u22122 hr');
+});
+
+test('isSystemWideAlert', () => {
+  expect(isSystemWideAlert({ informed_entity: [{ agency_id: '1' }] })).toBe(true);
+  expect(isSystemWideAlert({ informed_entity: [{ agency_id: '1', route_id: '4' }] })).toBe(false);
+  expect(isSystemWideAlert({ informed_entity: [{ route_id: '4' }] })).toBe(false);
+  expect(isSystemWideAlert({ informed_entity: [{ agency_id: '1', route_type: 3 }] })).toBe(false);
+  expect(isSystemWideAlert({})).toBe(false);
+});
+
+test('getAlertRouteTypes', () => {
+  expect(getAlertRouteTypes({ informed_entity: [{ route_type: 3 }, { agency_id: '1', route_type: 2 }] })).toEqual(['3', '2']);
+  expect(getAlertRouteTypes({ informed_entity: [{ route_type: 3, route_id: '4' }] })).toEqual([]);
+});
+
+test('alertAppliesToRoute', () => {
+  const bus = { route_gid: '4', route_short_name: '4', route_type: '3' };
+  const train = { route_gid: '90', route_short_name: '90', route_type: '2' };
+  expect(alertAppliesToRoute({ informed_entity: [{ agency_id: '1' }] }, bus)).toBe(true);
+  expect(alertAppliesToRoute({ informed_entity: [{ route_type: 3 }] }, bus)).toBe(true);
+  expect(alertAppliesToRoute({ informed_entity: [{ route_type: 3 }] }, train)).toBe(false);
+  expect(alertAppliesToRoute({ informed_entity: [{ route_id: '4' }] }, bus)).toBe(true);
+  expect(alertAppliesToRoute({ informed_entity: [{ route_id: '4' }] }, train)).toBe(false);
 });
