@@ -1,24 +1,25 @@
 {
   "lockfile-version": 1,
   "manifest": {
-    "schema-version": "1.11.0",
+    "schema-version": "1.17.0",
+    "description": "WeGo Transit Map application",
     "install": {
       "gum": {
         "pkg-path": "gum"
       },
       "nodejs": {
-        "pkg-path": "nodejs"
+        "pkg-path": "nodejs_24"
       }
     },
     "vars": {
-      "INTRO_MESSAGE": "Start services in the background\n  flox services start\n\nShow server logs\n  flox services logs --follow\n\nDevelopment server:\n  https://localhost:3001/\n",
+      "INTRO_MESSAGE": "\nStart services in the background\n  flox services start\n\nShow server logs\n  flox services logs --follow\n\nDevelopment server:\n  https://localhost:3001/\n",
       "PORT": "3001"
     },
     "hook": {
       "on-activate": "  npm install\n"
     },
     "profile": {
-      "common": "  gum style \\\n  --foreground 212 --border-foreground 212 --border double \\\n  --width 50 --margin \"1 2\" --padding \"2 4\" \\\n    $INTRO_MESSAGE\n"
+      "common": "  gum style \\\n  --foreground 212 --border-foreground 212 --border double \\\n  --width 50 --margin \"1 1\" --padding \"1 1\" \\\n    $INTRO_MESSAGE\n"
     },
     "options": {},
     "services": {
@@ -31,27 +32,27 @@
     {
       "attr_path": "gum",
       "broken": false,
-      "derivation": "/nix/store/vz30zjaaykvcc8qg04qd2qny12vzpsa7-gum-2.0.0.drv",
+      "derivation": "/nix/store/1xfksycpxv0qi1lij29ni0dn44jivwis-gum-2.0.2.drv",
       "description": "Tasty Bubble Gum for your shell",
       "install_id": "gum",
       "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "name": "gum-2.0.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "name": "gum-2.0.2",
       "pname": "gum",
-      "rev": "83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "rev_count": 1063296,
-      "rev_date": "2026-08-28T06:55:34Z",
-      "scrape_date": "2026-08-30T04:57:00.358586Z",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "rev_count": 1155246,
+      "rev_date": "2026-12-29T23:12:17Z",
+      "scrape_date": "2026-12-31T05:49:52.458361Z",
       "stabilities": [
         "unstable"
       ],
       "unfree": false,
-      "version": "2.0.0",
+      "version": "2.0.2",
       "outputs_to_install": [
         "out"
       ],
       "outputs": {
-        "out": "/nix/store/bmw22793009g1j9r50phby3981zai170-gum-2.0.0"
+        "out": "/nix/store/sf6iqqwfflj62rphf75q47qafpq95aay-gum-2.0.2"
       },
       "system": "aarch64-darwin",
       "group": "toplevel",
@@ -60,27 +61,27 @@
     {
       "attr_path": "gum",
       "broken": false,
-      "derivation": "/nix/store/dhr5vw1c0rcychdwisadbwvdp9kv38mv-gum-2.0.0.drv",
+      "derivation": "/nix/store/1hsz5abdzr5hrwz327iz08i8bg4kjimq-gum-2.0.2.drv",
       "description": "Tasty Bubble Gum for your shell",
       "install_id": "gum",
       "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "name": "gum-2.0.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "name": "gum-2.0.2",
       "pname": "gum",
-      "rev": "83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "rev_count": 1063296,
-      "rev_date": "2026-08-28T06:55:34Z",
-      "scrape_date": "2026-08-30T05:28:51.089755Z",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "rev_count": 1155246,
+      "rev_date": "2026-12-29T23:12:17Z",
+      "scrape_date": "2026-12-31T06:15:09.024749Z",
       "stabilities": [
         "unstable"
       ],
       "unfree": false,
-      "version": "2.0.0",
+      "version": "2.0.2",
       "outputs_to_install": [
         "out"
       ],
       "outputs": {
-        "out": "/nix/store/clmwfm4asd0834sm9kcwg35fmx5lk1gs-gum-2.0.0"
+        "out": "/nix/store/imagks9v9bmc3w2h51h15qnaq96bcgii-gum-2.0.2"
       },
       "system": "aarch64-linux",
       "group": "toplevel",
@@ -89,114 +90,117 @@
     {
       "attr_path": "gum",
       "broken": false,
-      "derivation": "/nix/store/3ymjicjdq89finmjjvidbakvnfgxpd3l-gum-2.0.0.drv",
+      "derivation": "/nix/store/h0ycbqyvwsc2609rcld1p2mgk7gxhyrf-gum-2.0.2.drv",
       "description": "Tasty Bubble Gum for your shell",
       "install_id": "gum",
       "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "name": "gum-2.0.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "name": "gum-2.0.2",
       "pname": "gum",
-      "rev": "83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "rev_count": 1063296,
-      "rev_date": "2026-08-28T06:55:34Z",
-      "scrape_date": "2026-08-30T06:07:15.786076Z",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "rev_count": 1155246,
+      "rev_date": "2026-12-29T23:12:17Z",
+      "scrape_date": "2026-12-31T06:43:40.889477Z",
       "stabilities": [
         "unstable"
       ],
       "unfree": false,
-      "version": "2.0.0",
+      "version": "2.0.2",
       "outputs_to_install": [
         "out"
       ],
       "outputs": {
-        "out": "/nix/store/a6zkjhi574zg3rjl0b3ri0cx102qbd26-gum-2.0.0"
+        "out": "/nix/store/ard75wnvj9m2vc3d9myn0a87ina4618w-gum-2.0.2"
       },
       "system": "x86_64-linux",
       "group": "toplevel",
       "priority": 5
     },
     {
-      "attr_path": "nodejs",
+      "attr_path": "nodejs_24",
       "broken": false,
-      "derivation": "/nix/store/6nas5hpjqib23qbkzmzjbsj1iyc0z750-nodejs-24.19.0.drv",
+      "derivation": "/nix/store/dz2h5q5k2wl59ljzg7khpzjmq4cwkawv-nodejs-24.24.0.drv",
       "description": "Event-driven I/O framework for the V8 JavaScript engine",
       "install_id": "nodejs",
       "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "name": "nodejs-24.19.0",
-      "pname": "nodejs",
-      "rev": "83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "rev_count": 1063296,
-      "rev_date": "2026-08-28T06:55:34Z",
-      "scrape_date": "2026-08-30T04:57:23.796518Z",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "name": "nodejs-24.24.0",
+      "pname": "nodejs_24",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "rev_count": 1155246,
+      "rev_date": "2026-12-29T23:12:17Z",
+      "scrape_date": "2026-12-31T05:49:52.625336Z",
       "stabilities": [
         "unstable"
       ],
       "unfree": false,
-      "version": "24.19.0",
+      "version": "24.24.0",
       "outputs_to_install": [
+        "out",
         "out"
       ],
       "outputs": {
-        "out": "/nix/store/0n6wnabi4grafrkvnla0ip529rqp6yxp-nodejs-24.19.0"
+        "out": "/nix/store/80nhzv3qfpx48wkpas489783ibqpnmc6-nodejs-24.24.0"
       },
       "system": "aarch64-darwin",
       "group": "toplevel",
       "priority": 5
     },
     {
-      "attr_path": "nodejs",
+      "attr_path": "nodejs_24",
       "broken": false,
-      "derivation": "/nix/store/im10wm681x2d2clzpbmw9y52mv928672-nodejs-24.19.0.drv",
+      "derivation": "/nix/store/xbv0in242xfwk3qhlrm97s2qlvnj2gld-nodejs-24.24.0.drv",
       "description": "Event-driven I/O framework for the V8 JavaScript engine",
       "install_id": "nodejs",
       "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "name": "nodejs-24.19.0",
-      "pname": "nodejs",
-      "rev": "83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "rev_count": 1063296,
-      "rev_date": "2026-08-28T06:55:34Z",
-      "scrape_date": "2026-08-30T05:29:29.324452Z",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "name": "nodejs-24.24.0",
+      "pname": "nodejs_24",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "rev_count": 1155246,
+      "rev_date": "2026-12-29T23:12:17Z",
+      "scrape_date": "2026-12-31T06:15:09.150160Z",
       "stabilities": [
         "unstable"
       ],
       "unfree": false,
-      "version": "24.19.0",
+      "version": "24.24.0",
       "outputs_to_install": [
+        "out",
         "out"
       ],
       "outputs": {
-        "out": "/nix/store/41xl9pj3ka0wa63fp759wjs9idlksac5-nodejs-24.19.0"
+        "out": "/nix/store/x6wq49p279jv616jm5fr2agzxpj05nw6-nodejs-24.24.0"
       },
       "system": "aarch64-linux",
       "group": "toplevel",
       "priority": 5
     },
     {
-      "attr_path": "nodejs",
+      "attr_path": "nodejs_24",
       "broken": false,
-      "derivation": "/nix/store/azflkcvc103gq1ddlc5if1r8qpd1xk6c-nodejs-24.19.0.drv",
+      "derivation": "/nix/store/ssrfm1h7998852k509f3bs68wz7mg6f0-nodejs-24.24.0.drv",
       "description": "Event-driven I/O framework for the V8 JavaScript engine",
       "install_id": "nodejs",
       "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "name": "nodejs-24.19.0",
-      "pname": "nodejs",
-      "rev": "83199d0d373dd3ac2b9a1996b1d0263f76ab7a4c",
-      "rev_count": 1063296,
-      "rev_date": "2026-08-28T06:55:34Z",
-      "scrape_date": "2026-08-30T06:07:54.083777Z",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "name": "nodejs-24.24.0",
+      "pname": "nodejs_24",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "rev_count": 1155246,
+      "rev_date": "2026-12-29T23:12:17Z",
+      "scrape_date": "2026-12-31T06:43:41.013821Z",
       "stabilities": [
         "unstable"
       ],
       "unfree": false,
-      "version": "24.19.0",
+      "version": "24.24.0",
       "outputs_to_install": [
+        "out",
         "out"
       ],
       "outputs": {
-        "out": "/nix/store/lfaydgacdyngci7p60s8wwvgdm74fjkx-nodejs-24.19.0"
+        "out": "/nix/store/r7mxyf6ff5gsnfsgqinmq0hm11kqx8xb-nodejs-24.24.0"
       },
       "system": "x86_64-linux",
       "group": "toplevel",
