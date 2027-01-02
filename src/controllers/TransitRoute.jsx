@@ -8,7 +8,9 @@ import LoadingScreen from '../components/LoadingScreen';
 import TransitMap from '../components/TransitMap';
 import TripTable from '../components/TripTable';
 import Footer from '../components/Footer';
-import { boundsOf, getJSON, formatShapePoints } from '../util';
+import {
+  alertAppliesToRoute, boundsOf, getJSON, formatShapePoints,
+} from '../util';
 import AlertList from '../components/AlertList';
 import DataFetchError from '../components/DataFetchError';
 import TransitRouteHeader from '../components/TransitRouteHeader';
@@ -138,10 +140,7 @@ function TransitRoute() {
     .filter((v) => v.vehicle.trip)
     .filter((v) => v.vehicle.trip.route_id === route.route_gid || v.vehicle.trip.route_id === route.route_short_name);
 
-  const routeAlerts = alerts.filter((a) => Array.isArray(a.alert?.informed_entity)
-    && a.alert.informed_entity
-      .filter((ie) => typeof ie.route_id !== 'undefined')
-      .some((ie) => String(ie.route_id) === String(route.route_gid) || String(ie.route_id) === String(route.route_short_name)));
+  const routeAlerts = alerts.filter((a) => alertAppliesToRoute(a.alert, route));
 
   const routePerformance = findRoutePerformance(performance, route.route_gid);
   const performanceSummary = routePerformance && <RoutePerformanceSummary performance={routePerformance} />;

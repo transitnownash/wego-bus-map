@@ -1,6 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { renderUnixTimestamp } from '../util';
+import {
+  getAlertRouteTypes, isSystemWideAlert, renderUnixTimestamp, routeTypeName,
+} from '../util';
 import dayjs from 'dayjs';
 import './AlertItem.scss';
 import { Link } from 'react-router-dom';
@@ -14,11 +16,19 @@ function AlertItem({
     route_short_name: '00',
   },
 }) {
-  const alertStyle = {
-    borderColor: (route.route_color) ? `#${route.route_color}` : '#eee',
-    backgroundColor: (route.route_color) ? `#${route.route_color}` : '#eee',
-    color: (route.route_text_color) ? `#${route.route_text_color}` : '#000',
-  };
+  const systemWide = isSystemWideAlert(alert);
+  const routeTypes = getAlertRouteTypes(alert);
+  const broadTitle = systemWide
+    ? 'System-wide Alert'
+    : routeTypes.length > 0 && `All ${routeTypes.map(routeTypeName).join(' & ')} Routes`;
+  const alertStyle = broadTitle
+    ? { borderColor: '#000', backgroundColor: '#000', color: '#fff' }
+    : {
+      borderColor: (route.route_color) ? `#${route.route_color}` : '#eee',
+      backgroundColor: (route.route_color) ? `#${route.route_color}` : '#eee',
+      color: (route.route_text_color) ? `#${route.route_text_color}` : '#000',
+    };
+  const informedStops = alert.informed_entity.filter((ie) => typeof ie.stop_id !== 'undefined');
 
   const htmlCleanupRegex = /(<([^>]+)>)/gi;
 
@@ -33,7 +43,9 @@ function AlertItem({
   return (
     <div className="card mb-3">
       <div className="card-header alert-item-header" style={alertStyle}>
-        <strong><Link to={`/routes/${route.route_gid}`}>{route.route_short_name} - {route.route_long_name}</Link></strong>
+        <strong>
+          {broadTitle || <Link to={`/routes/${route.route_gid}`}>{route.route_short_name} - {route.route_long_name}</Link>}
+        </strong>
       </div>
       <div className="card-body alert-item-text">
         <p>
@@ -43,12 +55,12 @@ function AlertItem({
           <strong>{alert.header_text.translation[0].text.replace(htmlCleanupRegex, '')}</strong>
         </p>
         {alert.description_text.translation[0].text.replace(htmlCleanupRegex, '')}
-        {alert.informed_entity.filter((ie) => typeof ie.stop_id !== 'undefined').length > 0 && (
+        {informedStops.length > 0 && (
           <>
             <hr />
               <ul className="list-inline">
                 <li className="list-inline-item"><strong>Stops:</strong></li>
-                {alert.informed_entity.map((item, key) => (<li key={key} className="list-inline-item"><StopCode stop={{ stop_code: item.stop_id }}/></li>))}
+                {informedStops.map((item, key) => (<li key={key} className="list-inline-item"><StopCode stop={{ stop_code: item.stop_id }}/></li>))}
             </ul>
           </>
         )}

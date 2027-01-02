@@ -16,7 +16,9 @@ import HidePastTripsToggle from '../components/HidePastTripsToggle';
 import Footer from '../components/Footer';
 import DataFetchError from '../components/DataFetchError';
 import AlertList from '../components/AlertList';
-import { getJSON, isStopTimeUpdateLaterThanNow, isTimeLaterThanNow } from '../util';
+import {
+  getAlertRouteTypes, getJSON, isStopTimeUpdateLaterThanNow, isSystemWideAlert, isTimeLaterThanNow,
+} from '../util';
 import TimePointLegend from '../components/TimePointLegend';
 import StopCode from '../components/StopCode';
 import DateSelector from '../components/DateSelector';
@@ -189,6 +191,11 @@ function Stops() {
   const stopAlerts = [];
   alerts.forEach((a) => {
     if (typeof a.alert.informed_entity === 'undefined') {
+      return;
+    }
+    const alertRouteTypes = getAlertRouteTypes(a.alert);
+    if (isSystemWideAlert(a.alert) || routes.some((r) => alertRouteTypes.includes(String(r.route_type)))) {
+      stopAlerts.push(a);
       return;
     }
     a.alert.informed_entity.forEach((e) => {

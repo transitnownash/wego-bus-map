@@ -150,6 +150,44 @@ export function formatSignedDelay(seconds) {
   return rest === 0 ? `${sign}${hours} hr` : `${sign}${hours} hr ${rest} min`;
 }
 
+const ROUTE_TYPE_NAMES = {
+  0: 'Streetcar', 1: 'Subway', 2: 'Train', 3: 'Bus', 4: 'Ferry', 5: 'Cable Tram', 6: 'Aerial Lift', 7: 'Funicular', 11: 'Trolleybus', 12: 'Monorail',
+};
+
+export function routeTypeName(routeType) {
+  return ROUTE_TYPE_NAMES[routeType] || `Type ${routeType}`;
+}
+
+const isBroadEntity = (ie) => typeof ie.route_id === 'undefined'
+  && typeof ie.stop_id === 'undefined'
+  && typeof ie.trip === 'undefined';
+
+// An alert whose informed entity targets the whole agency, not a route type, route, stop or trip
+export function isSystemWideAlert(alert) {
+  return Array.isArray(alert?.informed_entity) && alert.informed_entity.some((ie) => typeof ie.agency_id !== 'undefined'
+    && typeof ie.route_type === 'undefined'
+    && isBroadEntity(ie));
+}
+
+// Route types an alert targets as a whole (entity with route_type but no route, stop or trip)
+export function getAlertRouteTypes(alert) {
+  if (!Array.isArray(alert?.informed_entity)) {
+    return [];
+  }
+  return alert.informed_entity
+    .filter((ie) => typeof ie.route_type !== 'undefined' && isBroadEntity(ie))
+    .map((ie) => String(ie.route_type));
+}
+
+export function alertAppliesToRoute(alert, route) {
+  if (isSystemWideAlert(alert) || getAlertRouteTypes(alert).includes(String(route?.route_type))) {
+    return true;
+  }
+  return Array.isArray(alert?.informed_entity) && alert.informed_entity
+    .filter((ie) => typeof ie.route_id !== 'undefined')
+    .some((ie) => String(ie.route_id) === String(route?.route_gid) || String(ie.route_id) === String(route?.route_short_name));
+}
+
 // Format a timestamp to human readable
 export function renderUnixTimestamp(timestamp, format) {
   if (!timestamp || typeof timestamp === 'undefined') {

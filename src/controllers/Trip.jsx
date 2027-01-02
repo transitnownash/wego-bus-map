@@ -17,6 +17,7 @@ import {
   getTripScheduleStatus,
   formatSignedDelay,
   projectStopTimeUpdates,
+  alertAppliesToRoute,
 } from '../util';
 import StopTimeTableRow from '../components/StopTimeTableRow';
 import TripTable from '../components/TripTable';
@@ -143,10 +144,7 @@ function Trip() {
   // Remove invalid alerts (no informed entity)
   const allAlerts = alerts.filter((a) => typeof a.alert.informed_entity !== 'undefined');
 
-  const routeAlerts = alerts.filter((a) => Array.isArray(a.alert?.informed_entity)
-    && a.alert.informed_entity
-      .filter((ie) => typeof ie.route_id !== 'undefined')
-      .some((ie) => String(ie.route_id) === String(route.route_gid) || String(ie.route_id) === String(route.route_short_name)));
+  const routeAlerts = alerts.filter((a) => alertAppliesToRoute(a.alert, route));
 
   // Filter vehicle markers
   const filteredVehicleMarkers = vehicleMarkers.filter((v) => v.vehicle.trip?.trip_id === trip.trip_gid);

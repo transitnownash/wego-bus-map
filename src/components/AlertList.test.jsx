@@ -146,4 +146,29 @@ describe('AlertList', () => {
 
     expect(screen.getByText('00 - Route Unavailable')).toBeInTheDocument();
   });
+
+  test('renders system-wide and route-type alerts first without a route', () => {
+    const makeAlert = (id, entity, text) => ({
+      id,
+      alert: {
+        active_period: [{ start: 1769363820, end: 1769407140 }],
+        informed_entity: [entity],
+        header_text: { translation: [{ text, language: 'en' }] },
+        description_text: { translation: [{ text, language: 'en' }] },
+      },
+    });
+    const routes = [
+      { route_gid: '4', route_short_name: '4', route_long_name: 'SHELBY', route_color: '0000FF', route_text_color: 'FFFFFF' },
+    ];
+
+    render(
+      <Router>
+        <AlertList alerts={[makeAlert('1', { route_id: '4' }, 'Route alert'), makeAlert('2', { agency_id: '1' }, 'Agency alert'), makeAlert('3', { route_type: 3 }, 'Bus alert')]} routes={routes} />
+      </Router>,
+    );
+
+    const headers = screen.getAllByText(/System-wide Alert|All Bus Routes|4 - SHELBY/);
+    expect(headers.map((h) => h.textContent)).toEqual(['System-wide Alert', 'All Bus Routes', '4 - SHELBY']);
+    expect(screen.queryByText('00 - Route Unavailable')).not.toBeInTheDocument();
+  });
 });
